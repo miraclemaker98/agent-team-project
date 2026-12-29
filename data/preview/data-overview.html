@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>苏能数仓 · 实时数据预览与业务核对台</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-muted: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --primary: #0f4c81;
+    --primary-light: #e8f1f8;
+    --primary-hover: #0a3a63;
+    --ok: #0f766e;
+    --ok-bg: #ecfdf5;
+    --ok-border: #a7f3d0;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fde68a;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+    --purple-border: #ddd6fe;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Header */
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 16px 24px;
+    box-shadow: 0 2px 6px rgba(15, 76, 129, 0.18);
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: 0.2px;
+  }
+  .brand p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.14);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fbbf24;
+  }
+  .status-dot.live { background: #34d399; }
+  .status-dot.err { background: #f87171; }
+  .btn-refresh {
+    border: 1px solid rgba(255,255,255,0.35);
+    background: transparent;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+  .btn-refresh:hover { background: rgba(255,255,255,0.18); }
+
+  /* Tabs */
+  .tabs-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .tabs {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .tab {
+    border: none;
+    background: none;
+    padding: 13px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .tab:hover { color: var(--primary); }
+  .tab.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+  }
+  .tab .cnt {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: var(--surface-muted);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+  .tab.active .cnt {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: #bfd7ea;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+  }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .kpi-value {
+    margin-top: 6px;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .kpi-value span.unit {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-left: 3px;
+  }
+  .kpi-sub {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  /* Card & Callouts */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .card-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .card-desc {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .card-body { padding: 16px 18px; }
+
+  .callout {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+  }
+  .callout.info { background: var(--primary-light); border-color: #bfd7ea; color: #0c3b64; }
+  .callout.warn { background: var(--warn-bg); border-color: var(--warn-border); color: #78350f; }
+  .callout.danger { background: var(--danger-bg); border-color: var(--danger-border); color: #7f1d1d; }
+
+  /* Filters */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .input, .select {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--primary); }
+  .input.search { min-width: 220px; flex: 1; max-width: 340px; }
+
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text-secondary);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .pill:hover { border-color: var(--primary); color: var(--primary); }
+  .pill.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .pill.danger.active { background: var(--danger); border-color: var(--danger); }
+  .pill.ok.active { background: var(--ok); border-color: var(--ok); }
+  .pill.warn.active { background: var(--warn); border-color: var(--warn); }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-muted);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:hover { background: #f8fbff; }
+  tbody tr.row-blocked { background: #fef2f2; }
+  tbody tr.row-blocked:hover { background: #fee2e2; }
+  tbody tr.row-reverse { background: #fff8f8; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .b-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+  .b-primary { background: var(--primary-light); color: var(--primary); border-color: #bfd7ea; }
+  .b-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+  .b-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+  .b-purple { background: var(--purple-bg); color: var(--purple); border-color: var(--purple-border); }
+  .b-muted { background: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+  /* Bar Chart */
+  .bar-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bar-track {
+    flex: 1;
+    min-width: 80px;
+    height: 8px;
+    background: #eef2f6;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+  }
+  .bar-fill.ok { background: var(--ok); }
+  .bar-fill.warn { background: #d97706; }
+
+  .cat-bars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .cat-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .cat-item:hover { border-color: var(--primary); }
+  .cat-item.active { border-color: var(--primary); background: var(--primary-light); }
+  .cat-item-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+
+  /* Trace disclosure */
+  details.trace summary {
+    cursor: pointer;
+    color: var(--primary);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  details.trace pre {
+    margin: 6px 0 0;
+    padding: 8px;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 6px;
+    font-size: 11px;
+    max-width: 420px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  /* Pagination */
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .pager-btns { display: flex; gap: 6px; }
+  .btn-sm {
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sm:not(:disabled):hover { border-color: var(--primary); color: var(--primary); }
+
+  .empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--text-muted);
+  }
+  .footer {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 12px 24px 28px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  a.ext { color: var(--primary); text-decoration: none; }
+  a.ext:hover { text-decoration: underline; }
+  .truncate-text { max-width: 440px; }
+  .small-muted { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+  .tag-list { display: flex; gap: 4px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>苏能数仓 · 实时数据预览与业务核对台</h1>
+      <p>中建八局江苏新能源项目寻源与供应商匹配系统 · 直连 Supabase <code>ads</code> 只读视图（零假数据 / 零敏感信息泄露）</p>
+    </div>
+    <div style="display:flex;align-items:center;">
+      <div class="status-pill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">正在连接 Supabase 实时接口…</span>
+      </div>
+      <button class="btn-refresh" id="btnRefresh" type="button">刷新数据</button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs-wrap">
+  <div class="tabs" id="tabsNav">
+    <button class="tab active" data-tab="overview">总览与 13 市</button>
+    <button class="tab" data-tab="coop">真假合作核对 <span class="cnt" id="cntCoop">-</span></button>
+    <button class="tab" data-tab="suppliers">供应商查厂 &amp; 风控 <span class="cnt" id="cntSup">-</span></button>
+    <button class="tab" data-tab="owners">甲方 6+1 分类 <span class="cnt" id="cntOwn">-</span></button>
+    <button class="tab" data-tab="notices">招标公告 <span class="cnt" id="cntNot">-</span></button>
+    <button class="tab" data-tab="dq">待核清单 <span class="cnt" id="cntDq">-</span></button>
+  </div>
+</nav>
+
+<main class="container">
+  <div id="errorBox" class="callout danger" style="display:none;"></div>
+
+  <!-- TAB 1: Overview & 13 Cities -->
+  <section class="panel active" id="panel-overview">
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">发包平台甲方（去重后）</div>
+        <div class="kpi-value" id="kpiOwners">-</div>
+        <div class="kpi-sub" id="kpiOwnersSub">汇总基线 / 分表扩展</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">供应链单位</div>
+        <div class="kpi-value" id="kpiSuppliers">-</div>
+        <div class="kpi-sub" id="kpiSuppliersSub">风险拦截 / 更名提醒</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">招标公告（历史快照）</div>
+        <div class="kpi-value" id="kpiNotices">-</div>
+        <div class="kpi-sub" id="kpiNoticesSub">有效标段 / 新能源相关</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">中建合作记录已甄别</div>
+        <div class="kpi-value" id="kpiCoop">-</div>
+        <div class="kpi-sub" id="kpiCoopSub">真供货 / 伪合作已隔离</div>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <strong>数据口径说明：</strong>本页直接调用前端联调同款的 <code>ads</code> 只读 REST API，已完成 <strong>PostgREST 1000 行自动分页拉取</strong>。
+      所有法人姓名、持股比例、股权穿透原文均已严格隔离在私有 <code>sec</code> 层，绝不会出现在本页或任何前端接口中。
+      如需接入 <strong>V4.2 作战地图</strong>，前端只需将其静态 <code>#records</code> 替换为本页同款 <code>fetch()</code> 调用即可。
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">江苏省 13 地级市资源与招标总览</h2>
+          <p class="card-desc">数据源：<code>ads.v_map_city_overview</code> · 标段金额已按“同标段最新有效阶段”去重，异常金额与工程总投资均未混入</p>
+        </div>
+        <select class="select" id="citySortSelect">
+          <option value="effective_section_amount_yuan">按有效标段金额排序</option>
+          <option value="energy_notice_cnt">按新能源公告数排序</option>
+          <option value="owner_baseline_cnt">按基线甲方数排序</option>
+          <option value="supplier_ok_cnt">按合格供应商数排序</option>
+          <option value="large_project_2e_cnt">按 ≥2 亿大项目排序</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>城市</th>
+              <th class="num">基线甲方</th>
+              <th class="num">扩展甲方</th>
+              <th class="num">合格供应商</th>
+              <th class="num">风险拦截</th>
+              <th class="num">有效标段数</th>
+              <th class="num">新能源公告</th>
+              <th class="num">≥2 亿项目</th>
+              <th style="min-width:210px;">有效标段总金额（亿元）</th>
+            </tr>
+          </thead>
+          <tbody id="cityTableBody">
+            <tr><td colspan="9" class="empty">加载中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Cooperation Verification (41) -->
+  <section class="panel" id="panel-coop">
+    <div class="callout warn">
+      <strong>重点核对提醒（为什么不能只用关键词搜“中标”）：</strong>
+      在 41 条有文字的合作记录中，有 <strong>6 家企业其实是中建给它们盖厂房/园区</strong>（它们是甲方业主，不是供货商），其中
+      <strong>国电南瑞（R65）</strong>和<strong>林洋能源（R70）</strong>原文都带有“中标”字样！
+      另有 <strong>1 家参标未中标（江苏瑞恩）</strong>和 <strong>1 家联合体合作（中天储能）</strong>，均已隔离为 <code>is_verified_supply = false</code>，不计入供货业绩加分。
+      如发现任何判错项，请告诉数据同学修改 <code>data/seeds/dict_cooperation_map.csv</code> 后重跑清洗。
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">41 条中建合作记录真伪甄别表</h2>
+          <p class="card-desc">另 221 家原表空白，已诚实标为“暂无记录”（不代表客观无合作）</p>
+        </div>
+        <div class="pills" id="coopPills">
+          <button class="pill active" data-tier="all">全部</button>
+          <button class="pill danger" data-tier="反向合作_中建承建其厂房">反向承建业主</button>
+          <button class="pill warn" data-tier="参标未中标">参标未中标</button>
+          <button class="pill warn" data-tier="联合体合作">联合体合作</button>
+          <button class="pill ok" data-tier="真供货_八局">真供货·八局</button>
+          <button class="pill ok" data-tier="真供货_中建其他">真供货·中建其他</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:190px;">企业名称</th>
+              <th style="width:90px;">所在城市</th>
+              <th style="width:155px;">甄别分类</th>
+              <th style="width:95px;">计入供货</th>
+              <th>原表合作描述原文（只读贴源）</th>
+              <th style="width:105px;">溯源坐标</th>
+            </tr>
+          </thead>
+          <tbody id="coopTableBody">
+            <tr><td colspan="6" class="empty">加载中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Suppliers & Risk -->
+  <section class="panel" id="panel-suppliers">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">供应链单位查询与风险拦截</h2>
+          <p class="card-desc">数据源：<code>ads.v_supplier_match</code> · 支持按单个产品词精准触发，已按企业去重或按工程类型展开</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="filter-bar">
+          <input class="input search" id="supSearch" placeholder="搜索企业名称 / 集团背景…" />
+          <select class="select" id="supCity"><option value="">全部城市</option></select>
+          <select class="select" id="supDevice"><option value="">全部单个产品（20）</option></select>
+          <select class="select" id="supProject"><option value="">全部工程类型（7）</option></select>
+          <label class="toggle"><input type="checkbox" id="supOnlyVerified" /> 仅看真供货业绩</label>
+          <label class="toggle"><input type="checkbox" id="supOnlyBlocked" /> 仅看风险拦截</label>
+          <span style="font-size:12px;color:var(--text-muted);" id="supResultCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>企业名称 / 风险提示</th>
+                <th>市 / 区县</th>
+                <th>匹配产品（已拆分为单个）</th>
+                <th>所有制 / 集团背景</th>
+                <th>规模</th>
+                <th>合作记录</th>
+                <th>溯源</th>
+              </tr>
+            </thead>
+            <tbody id="supTableBody">
+              <tr><td colspan="7" class="empty">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Owners 6+1 -->
+  <section class="panel" id="panel-owners">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">发包平台 6+1 固定类别分布</h2>
+          <p class="card-desc">点击任意卡片即可筛选下方名录 · 徐州与宿迁 2 组重复行已合并保留多条溯源；5 条多主体/非法人基金保持待核实（NULL）</p>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="cat-bars" id="ownerCatBars"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="filter-bar">
+          <input class="input search" id="ownSearch" placeholder="搜索甲方名称 / 业务方向 / 别名…" />
+          <select class="select" id="ownCity"><option value="">全部城市</option></select>
+          <select class="select" id="ownBaseline">
+            <option value="">全部口径（334）</option>
+            <option value="true">仅汇总基线</option>
+            <option value="false">仅分表扩展</option>
+          </select>
+          <label class="toggle"><input type="checkbox" id="ownOnlyMatched" /> 仅看与公告重叠甲方</label>
+          <span style="font-size:12px;color:var(--text-muted);" id="ownResultCount"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:230px;">发包主体规范名称</th>
+                <th style="width:110px;">市 / 区县</th>
+                <th style="width:135px;">6+1 主体类别</th>
+                <th style="width:90px;">口径</th>
+                <th style="width:95px;" class="num">关联公告</th>
+                <th>新能源核心业务方向</th>
+                <th style="width:95px;">溯源</th>
+              </tr>
+            </thead>
+            <tbody id="ownTableBody">
+              <tr><td colspan="7" class="empty">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: Tender Notices -->
+  <section class="panel" id="panel-notices">
+    <div class="callout info">
+      <strong>金额双口径铁律：</strong><strong>标段金额</strong>（估算/预算/最高限价/中标价）与<strong>工程总投资</strong>（整项目参考）严格分列，绝不相加；
+      异常金额或测试记录已标记异常并置空，不参与城市金额汇总。
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">招标情报实时查询</h2>
+          <p class="card-desc">数据源：<code>ads.v_dashboard_notices</code> · 服务端分页（每页 30 条）</p>
+        </div>
+        <div class="pills" id="noticePills">
+          <button class="pill active" data-mode="energy">新能源相关</button>
+          <button class="pill" data-mode="open">招标/采购公告</button>
+          <button class="pill" data-mode="big">≥2 亿大项目</button>
+          <button class="pill danger" data-mode="anomaly">异常待核</button>
+          <button class="pill" data-mode="all">全部公告</button>
+        </div>
+      </div>
+      <div class="card-body" style="padding-bottom:8px;">
+        <div class="filter-bar">
+          <input class="input search" id="noticeSearch" placeholder="按标题关键词检索（如：光伏、储能、风电）…" />
+          <select class="select" id="noticeCity"><option value="">全部城市</option></select>
+          <button class="btn-sm" id="btnNoticeSearch" type="button">查询</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>发布日期</th>
+              <th>城市</th>
+              <th>阶段</th>
+              <th style="min-width:260px;">公告标题 / 能源标签</th>
+              <th class="num">标段金额</th>
+              <th class="num">工程总投资</th>
+              <th>招标人 / 甲方联动</th>
+            </tr>
+          </thead>
+          <tbody id="noticeTableBody">
+            <tr><td colspan="7" class="empty">切换到此标签自动查询…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <span id="noticePageInfo">-</span>
+        <div class="pager-btns">
+          <button class="btn-sm" id="noticePrev" type="button">上一页</button>
+          <button class="btn-sm" id="noticeNext" type="button">下一页</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 6: DQ Review Queue -->
+  <section class="panel" id="panel-dq">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">数据质量待核实与风控告警队列</h2>
+          <p class="card-desc">数据源：<code>ads.v_dq_review_queue?order=severity_rank.asc</code> · 按严重度（高 → 中 → 低）严格排序</p>
+        </div>
+        <div class="pills" id="dqPills">
+          <button class="pill active" data-sev="all">全部</button>
+          <button class="pill danger" data-sev="high">高风险 / 拦截</button>
+          <button class="pill warn" data-sev="medium">中优先级</button>
+          <button class="pill" data-sev="low">低优先级 / 待补齐</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:76px;">级别</th>
+              <th style="width:175px;">问题类型</th>
+              <th style="width:220px;">涉及对象</th>
+              <th>说明与处理建议</th>
+              <th style="width:105px;">溯源坐标</th>
+            </tr>
+          </thead>
+          <tbody id="dqTableBody">
+            <tr><td colspan="5" class="empty">加载中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>仅使用 Supabase 公开 <code>Publishable Key</code> 只读访问 <code>ads</code> Schema · 无法触碰 <code>sec</code> / <code>ods</code> / <code>dwd</code></span>
+  <span>位置：<code>data/preview/data-overview.html</code></span>
+</footer>
+
+<script>
+(() => {
+  const SUPABASE_URL = 'https://wkizbpyddxcdelwfqoqb.supabase.co';
+  const PUBLISHABLE_KEY = 'sb_publishable_V-41QuZ9_1wlrdZb3pijPw_b-yyRpTf';
+
+  const state = {
+    cities: [],
+    owners: [],
+    supMatchRows: [],
+    supUnique: [],
+    dq: [],
+    coopTier: 'all',
+    ownerCat: 'ALL',
+    noticeMode: 'energy',
+    noticePage: 0,
+    noticePageSize: 30,
+    noticeTotal: null,
+    noticeLoadedOnce: false,
+  };
+
+  const ISSUE_LABELS = {
+    enterprise_risk_blocked: '经营风险拦截',
+    multi_or_non_legal_entity: '多主体/非公司法人',
+    missing_city_conflict: '城市归属冲突',
+    amount_anomaly: '异常金额/测试公告',
+    enterprise_renamed: '企业更名提醒',
+    nature_contradiction: '性质描述矛盾',
+    nature_unverified: '所有制待核实',
+    region_mismatch: '区域地址冲突',
+    duplicate_notice_suspect: '疑似转载重复公告',
+  };
+
+  const OWNER_CATS_ORDER = [
+    '市属综合国企', '区县属国资平台', '市属专业国企',
+    '功能区/园区平台', '机关事业单位', '区县及园区专业国企', '待核实'
+  ];
+
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function fmtYi(yuan) {
+    if (yuan == null) return '-';
+    return (Number(yuan) / 1e8).toFixed(2) + ' 亿';
+  }
+
+  function fmtAmt(yuan, type) {
+    if (yuan == null) return '-';
+    const n = Number(yuan);
+    const s = n >= 1e8 ? (n / 1e8).toFixed(2) + ' 亿' : (n >= 1e4 ? (n / 1e4).toFixed(1) + ' 万' : n.toFixed(0) + ' 元');
+    return type ? `${s}<div class="small-muted">${esc(type)}</div>` : s;
+  }
+
+  function renderTrace(trace) {
+    if (!trace || !trace.length) return '<span class="small-muted">无</span>';
+    const first = trace[0];
+    const label = first.row_num
+      ? `${first.sheet_name || ''} R${first.row_num}${trace.length > 1 ? ` 等${trace.length}处` : ''}`
+      : `查看 (${trace.length})`;
+    return `<details class="trace"><summary>${esc(label)}</summary><pre>${esc(JSON.stringify(trace, null, 2))}</pre></details>`;
+  }
+
+  function coopBadge(tier) {
+    if (tier === '真供货_八局') return `<span class="badge b-ok">真供货 · 八局</span>`;
+    if (tier === '真供货_中建其他') return `<span class="badge b-primary">真供货 · 中建其他</span>`;
+    if (tier === '反向合作_中建承建其厂房') return `<span class="badge b-danger">反向承建业主</span>`;
+    if (tier === '参标未中标') return `<span class="badge b-warn">参标未中标</span>`;
+    if (tier === '联合体合作') return `<span class="badge b-purple">联合体合作</span>`;
+    if (tier === '暂无记录') return `<span class="badge b-muted">暂无记录</span>`;
+    return `<span class="badge b-warn">${esc(tier || '待核实')}</span>`;
+  }
+
+  async function apiGet(path, opts = {}) {
+    const headers = {
+      apikey: PUBLISHABLE_KEY,
+      Authorization: `Bearer ${PUBLISHABLE_KEY}`,
+      'Accept-Profile': 'ads',
+    };
+    if (opts.range) headers.Range = opts.range;
+    if (opts.prefer) headers.Prefer = opts.prefer;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers });
+    if (!res.ok) {
+      const txt = await res.text();
+      throw new Error(`HTTP ${res.status}: ${txt.slice(0, 200)}`);
+    }
+    const contentRange = res.headers.get('content-range');
+    const data = await res.json();
+    return { data, contentRange };
+  }
+
+  // Paginate cleanly past PostgREST 1,000-row cap
+  async function apiGetAll(basePath, pageSize = 1000) {
+    const all = [];
+    let start = 0;
+    while (true) {
+      const { data } = await apiGet(basePath, { range: `${start}-${start + pageSize - 1}` });
+      all.push(...data);
+      if (data.length < pageSize) break;
+      start += pageSize;
+    }
+    return all;
+  }
+
+  function setStatus(mode, text) {
+    const dot = document.getElementById('statusDot');
+    dot.className = 'status-dot' + (mode === 'live' ? ' live' : mode === 'err' ? ' err' : '');
+    document.getElementById('statusText').textContent = text;
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    box.style.display = 'block';
+    box.innerHTML = `<strong>读取失败：</strong>${esc(msg)}<div class="small-muted">请确认网络可访问 Supabase（<code>wkizbpyddxcdelwfqoqb.supabase.co</code>）且 <code>ads</code> 已在 Exposed schemas 中启用。</div>`;
+  }
+
+  function hideError() {
+    document.getElementById('errorBox').style.display = 'none';
+  }
+
+  function dedupSuppliers(rows) {
+    const map = new Map();
+    for (const r of rows) {
+      let item = map.get(r.enterprise_id);
+      if (!item) {
+        item = { ...r, devices: new Set(), projects: new Set() };
+        map.set(r.enterprise_id, item);
+      }
+      if (r.device_name) item.devices.add(r.device_name);
+      if (r.project_type) item.projects.add(r.project_type);
+      if (r.recommend_score > item.recommend_score) item.recommend_score = r.recommend_score;
+    }
+    return Array.from(map.values()).map(x => ({
+      ...x,
+      devices: Array.from(x.devices),
+      projects: Array.from(x.projects),
+    }));
+  }
+
+  function populateSelect(id, values, defaultLabel) {
+    const sel = document.getElementById(id);
+    const cur = sel.value;
+    sel.innerHTML = `<option value="">${esc(defaultLabel)}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+    if (values.includes(cur)) sel.value = cur;
+  }
+
+  function renderOverview() {
+    const totalBaseline = state.cities.reduce((s, c) => s + Number(c.owner_baseline_cnt || 0), 0);
+    const totalExt = state.cities.reduce((s, c) => s + Number(c.owner_ext_cnt || 0), 0);
+    const totalSupOk = state.cities.reduce((s, c) => s + Number(c.supplier_ok_cnt || 0), 0);
+    const totalSupBlk = state.cities.reduce((s, c) => s + Number(c.supplier_blocked_cnt || 0), 0);
+    const totalEffSec = state.cities.reduce((s, c) => s + Number(c.effective_section_cnt || 0), 0);
+    const totalEnergy = state.cities.reduce((s, c) => s + Number(c.energy_notice_cnt || 0), 0);
+    const renamedCnt = state.supUnique.filter(s => s.has_rename_history).length;
+    const coopNonBlank = state.supUnique.filter(s => s.partner_tier && s.partner_tier !== '暂无记录');
+    const coopVerified = coopNonBlank.filter(s => s.is_verified_supply).length;
+    const coopFake = coopNonBlank.length - coopVerified;
+
+    document.getElementById('kpiOwners').innerHTML = `${state.owners.length}<span class="unit">家</span>`;
+    document.getElementById('kpiOwnersSub').textContent = `汇总基线 ${totalBaseline} / 分表扩展 ${totalExt}`;
+
+    document.getElementById('kpiSuppliers').innerHTML = `${state.supUnique.length}<span class="unit">家</span>`;
+    document.getElementById('kpiSuppliersSub').textContent = `合格 ${totalSupOk} / 风险拦截 ${totalSupBlk} / 更名提醒 ${renamedCnt}`;
+
+    document.getElementById('kpiNotices').innerHTML = `${totalEffSec.toLocaleString()}<span class="unit">有效标段</span>`;
+    document.getElementById('kpiNoticesSub').textContent = `新能源标签公告 ${totalEnergy} 条（异常已排除）`;
+
+    document.getElementById('kpiCoop').innerHTML = `${coopNonBlank.length}<span class="unit">条</span>`;
+    document.getElementById('kpiCoopSub').textContent = `真供货 ${coopVerified} / 伪合作隔离 ${coopFake}`;
+
+    document.getElementById('cntCoop').textContent = coopNonBlank.length;
+    document.getElementById('cntSup').textContent = state.supUnique.length;
+    document.getElementById('cntOwn').textContent = state.owners.length;
+    document.getElementById('cntNot').textContent = totalEnergy;
+    document.getElementById('cntDq').textContent = state.dq.length;
+
+    renderCityTable();
+  }
+
+  function renderCityTable() {
+    const sortKey = document.getElementById('citySortSelect').value;
+    const rows = [...state.cities].sort((a, b) => Number(b[sortKey] || 0) - Number(a[sortKey] || 0));
+    const maxAmt = Math.max(...rows.map(r => Number(r.effective_section_amount_yuan || 0)), 1);
+    document.getElementById('cityTableBody').innerHTML = rows.map(c => {
+      const pct = Math.max(2, Math.round(Number(c.effective_section_amount_yuan || 0) / maxAmt * 100));
+      return `<tr>
+        <td><strong>${esc(c.city_name)}</strong></td>
+        <td class="num">${c.owner_baseline_cnt}</td>
+        <td class="num">${c.owner_ext_cnt}</td>
+        <td class="num">${c.supplier_ok_cnt}</td>
+        <td class="num">${c.supplier_blocked_cnt > 0 ? `<span class="badge b-danger">${c.supplier_blocked_cnt}</span>` : '0'}</td>
+        <td class="num">${Number(c.effective_section_cnt).toLocaleString()}</td>
+        <td class="num">${c.energy_notice_cnt > 0 ? `<span class="badge b-ok">${c.energy_notice_cnt}</span>` : '0'}</td>
+        <td class="num">${c.large_project_2e_cnt > 0 ? `<span class="badge b-primary">${c.large_project_2e_cnt}</span>` : '0'}</td>
+        <td>
+          <div class="bar-inline">
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <span style="min-width:68px;text-align:right;font-variant-numeric:tabular-nums;">${fmtYi(c.effective_section_amount_yuan)}</span>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderCoopTable() {
+    const tierOrder = {
+      '反向合作_中建承建其厂房': 1,
+      '参标未中标': 2,
+      '联合体合作': 3,
+      '真供货_八局': 4,
+      '真供货_中建其他': 5,
+    };
+    let rows = state.supUnique
+      .filter(s => s.partner_tier && s.partner_tier !== '暂无记录')
+      .sort((a, b) => (tierOrder[a.partner_tier] || 9) - (tierOrder[b.partner_tier] || 9) || a.std_name.localeCompare(b.std_name, 'zh-CN'));
+    if (state.coopTier !== 'all') rows = rows.filter(r => r.partner_tier === state.coopTier);
+    if (!rows.length) {
+      document.getElementById('coopTableBody').innerHTML = `<tr><td colspan="6" class="empty">该分类下暂无记录</td></tr>`;
+      return;
+    }
+    document.getElementById('coopTableBody').innerHTML = rows.map(r => {
+      const cls = r.partner_tier === '反向合作_中建承建其厂房' ? 'row-reverse' : '';
+      return `<tr class="${cls}">
+        <td><strong>${esc(r.std_name)}</strong>${r.has_rename_history ? `<div><span class="badge b-warn">已更名</span></div>` : ''}</td>
+        <td>${esc(r.city_name || '-')}</td>
+        <td>${coopBadge(r.partner_tier)}</td>
+        <td>${r.is_verified_supply ? '<span class="badge b-ok">✓ 是</span>' : '<span class="badge b-danger">✗ 否（已隔离）</span>'}</td>
+        <td class="truncate-text">${esc(r.cooperation_raw || '-')}</td>
+        <td>${renderTrace(r.ods_trace)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderSuppliersTable() {
+    const kw = document.getElementById('supSearch').value.trim().toLowerCase();
+    const city = document.getElementById('supCity').value;
+    const device = document.getElementById('supDevice').value;
+    const proj = document.getElementById('supProject').value;
+    const onlyVer = document.getElementById('supOnlyVerified').checked;
+    const onlyBlk = document.getElementById('supOnlyBlocked').checked;
+
+    let list;
+    if (proj) {
+      list = state.supMatchRows
+        .filter(r => r.project_type === proj)
+        .filter(r => !device || r.device_name === device);
+      list = dedupSuppliers(list);
+    } else {
+      list = state.supUnique.filter(r => !device || r.devices.includes(device));
+    }
+
+    list = list.filter(r => {
+      if (city && r.city_name !== city) return false;
+      if (onlyVer && !r.is_verified_supply) return false;
+      if (onlyBlk && !r.is_blocked) return false;
+      if (kw) {
+        const hay = `${r.std_name} ${r.parent_group_clue || ''} ${(r.aliases || []).join(' ')} ${(r.devices || []).join(' ')}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    }).sort((a, b) => Number(b.recommend_score || 0) - Number(a.recommend_score || 0));
+
+    document.getElementById('supResultCount').textContent = `命中 ${list.length} 家供应商`;
+    if (!list.length) {
+      document.getElementById('supTableBody').innerHTML = `<tr><td colspan="7" class="empty">当前库中暂无符合该条件的供应商（严禁编造厂家）。</td></tr>`;
+      return;
+    }
+    document.getElementById('supTableBody').innerHTML = list.slice(0, 120).map(r => {
+      const alerts = [];
+      if (r.is_blocked) alerts.push(`<div class="small-muted" style="color:var(--danger);font-weight:600;">⛔ ${esc(r.block_reason || '风险拦截，暂停推荐')}</div>`);
+      if (r.has_rename_history) alerts.push(`<div class="small-muted" style="color:var(--warn);">⚠ 更名提醒：${esc(r.rename_note || '')}</div>`);
+      return `<tr class="${r.is_blocked ? 'row-blocked' : ''}">
+        <td><strong>${esc(r.std_name)}</strong>${alerts.join('')}</td>
+        <td>${esc(r.city_name || '-')}${r.district_name ? `<div class="small-muted">${esc(r.district_name)}</div>` : ''}</td>
+        <td><div class="tag-list">${(r.devices || []).map(d => `<span class="badge b-muted">${esc(d)}</span>`).join('')}</div></td>
+        <td>${esc(r.ownership || '待核实')}${r.parent_group_clue ? `<div class="small-muted">${esc(r.parent_group_clue)}</div>` : ''}</td>
+        <td>${esc(r.scale_tier || '待核实')}</td>
+        <td>${coopBadge(r.partner_tier)}</td>
+        <td>${renderTrace(r.ods_trace)}</td>
+      </tr>`;
+    }).join('') + (list.length > 120 ? `<tr><td colspan="7" class="empty" style="padding:12px;">已展示前 120 家（共 ${list.length} 家），请用上方筛选条件缩小范围。</td></tr>` : '');
+  }
+
+  function renderOwnersTab() {
+    const counts = {};
+    for (const c of OWNER_CATS_ORDER) counts[c] = 0;
+    for (const o of state.owners) {
+      const k = o.owner_category || '待核实';
+      counts[k] = (counts[k] || 0) + 1;
+    }
+    const maxC = Math.max(...Object.values(counts), 1);
+    document.getElementById('ownerCatBars').innerHTML = OWNER_CATS_ORDER.map(k => {
+      const cnt = counts[k] || 0;
+      const pct = Math.round(cnt / maxC * 100);
+      const isActive = state.ownerCat === k;
+      return `<div class="cat-item${isActive ? ' active' : ''}" data-cat="${esc(k)}">
+        <div class="cat-item-top">
+          <strong>${esc(k === '待核实' ? '待核实（多主体/基金）' : k)}</strong>
+          <span><strong>${cnt}</strong> 家</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill ${k === '待核实' ? 'warn' : 'ok'}" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+
+    document.querySelectorAll('#ownerCatBars .cat-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const c = el.dataset.cat;
+        state.ownerCat = state.ownerCat === c ? 'ALL' : c;
+        renderOwnersTab();
+      });
+    });
+
+    const kw = document.getElementById('ownSearch').value.trim().toLowerCase();
+    const city = document.getElementById('ownCity').value;
+    const base = document.getElementById('ownBaseline').value;
+    const onlyMatched = document.getElementById('ownOnlyMatched').checked;
+
+    const list = state.owners.filter(o => {
+      const cat = o.owner_category || '待核实';
+      if (state.ownerCat !== 'ALL' && cat !== state.ownerCat) return false;
+      if (city && o.city_name !== city) return false;
+      if (base !== '' && String(o.in_summary_baseline) !== base) return false;
+      if (onlyMatched && Number(o.matched_notice_cnt || 0) === 0) return false;
+      if (kw) {
+        const hay = `${o.std_name} ${(o.aliases || []).join(' ')} ${o.business_desc || ''}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    }).sort((a, b) => Number(b.matched_notice_cnt || 0) - Number(a.matched_notice_cnt || 0) || (a.city_name || '').localeCompare(b.city_name || '', 'zh-CN'));
+
+    document.getElementById('ownResultCount').textContent = `命中 ${list.length} 家甲方`;
+    if (!list.length) {
+      document.getElementById('ownTableBody').innerHTML = `<tr><td colspan="7" class="empty">无匹配甲方记录</td></tr>`;
+      return;
+    }
+    document.getElementById('ownTableBody').innerHTML = list.slice(0, 120).map(o => `<tr>
+      <td><strong>${esc(o.std_name)}</strong>${(o.aliases || []).length ? `<div class="small-muted">别名：${esc(o.aliases.join(' / '))}</div>` : ''}</td>
+      <td>${esc(o.city_name || '-')}${o.district_name ? `<div class="small-muted">${esc(o.district_name)}</div>` : ''}</td>
+      <td>${o.owner_category ? `<span class="badge b-primary">${esc(o.owner_category)}</span>` : `<span class="badge b-warn">待核实</span>`}</td>
+      <td>${o.in_summary_baseline ? '<span class="badge b-ok">汇总基线</span>' : '<span class="badge b-muted">分表扩展</span>'}</td>
+      <td class="num">${o.matched_notice_cnt > 0 ? `<span class="badge b-ok">${o.matched_notice_cnt} 条</span>` : '0'}</td>
+      <td class="truncate-text" style="font-size:12px;color:var(--text-secondary);">${esc(o.business_desc || '-')}</td>
+      <td>${renderTrace(o.ods_trace)}</td>
+    </tr>`).join('') + (list.length > 120 ? `<tr><td colspan="7" class="empty" style="padding:12px;">已展示前 120 家（共 ${list.length} 家），请按城市或类别筛选。</td></tr>` : '');
+  }
+
+  async function loadNotices() {
+    const tbody = document.getElementById('noticeTableBody');
+    tbody.innerHTML = `<tr><td colspan="7" class="empty">正在从 Supabase 查询…</td></tr>`;
+    const params = ['order=publish_date.desc.nullslast,notice_id.asc'];
+    if (state.noticeMode === 'energy') params.push('energy_tags=not.eq.{}');
+    if (state.noticeMode === 'open') params.push('is_open_opportunity=eq.true');
+    if (state.noticeMode === 'big') params.push('is_large_project_2e=eq.true');
+    if (state.noticeMode === 'anomaly') params.push('is_amount_anomaly=eq.true');
+    const city = document.getElementById('noticeCity').value;
+    if (city) params.push(`city_name=eq.${encodeURIComponent(city)}`);
+    const kw = document.getElementById('noticeSearch').value.trim();
+    if (kw) params.push(`title=ilike.${encodeURIComponent('*' + kw + '*')}`);
+
+    const start = state.noticePage * state.noticePageSize;
+    const end = start + state.noticePageSize - 1;
+    try {
+      const { data, contentRange } = await apiGet(`v_dashboard_notices?${params.join('&')}`, {
+        range: `${start}-${end}`,
+        prefer: 'count=exact',
+      });
+      state.noticeLoadedOnce = true;
+      let total = null;
+      if (contentRange && contentRange.includes('/')) {
+        const t = contentRange.split('/')[1];
+        if (t !== '*') total = Number(t);
+      }
+      state.noticeTotal = total;
+
+      if (!data.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty">暂无符合条件的公告记录</td></tr>`;
+      } else {
+        tbody.innerHTML = data.map(n => `<tr>
+          <td style="white-space:nowrap;">${esc(n.publish_date || '-')}</td>
+          <td style="white-space:nowrap;">${esc(n.city_name || '-')}${n.district_name ? `<div class="small-muted">${esc(n.district_name)}</div>` : ''}</td>
+          <td style="white-space:nowrap;"><span class="badge ${n.is_open_opportunity ? 'b-ok' : 'b-muted'}">${esc(n.stage)}</span></td>
+          <td class="truncate-text">
+            <a class="ext" href="${esc(n.source_url)}" target="_blank" rel="noopener noreferrer">${esc(n.title)}</a>
+            <div class="tag-list" style="margin-top:4px;">
+              ${(n.energy_tags || []).map(t => `<span class="badge b-ok">${esc(t)}</span>`).join('')}
+              ${n.is_large_project_2e ? '<span class="badge b-primary">≥2 亿</span>' : ''}
+              ${n.is_amount_anomaly ? '<span class="badge b-danger">异常金额·未计入汇总</span>' : ''}
+            </div>
+          </td>
+          <td class="num">${n.is_amount_anomaly ? '<span class="badge b-danger">NULL</span>' : fmtAmt(n.section_amount_yuan, n.section_amount_type)}</td>
+          <td class="num">${fmtAmt(n.project_total_yuan, n.project_total_yuan ? '总投资(参考)' : '')}</td>
+          <td style="max-width:220px;font-size:12px;">
+            ${esc(n.tenderer_name_raw || '-')}
+            ${n.matched_owner_category ? `<div><span class="badge b-primary">已关联甲方：${esc(n.matched_owner_category)}</span></div>` : ''}
+          </td>
+        </tr>`).join('');
+      }
+      document.getElementById('noticePageInfo').textContent =
+        `第 ${state.noticePage + 1} 页 · 当前显示 ${data.length} 条${total != null ? ` / 共 ${total.toLocaleString()} 条` : ''}`;
+      document.getElementById('noticePrev').disabled = state.noticePage === 0;
+      document.getElementById('noticeNext').disabled = total != null ? (end + 1 >= total) : (data.length < state.noticePageSize);
+    } catch (e) {
+      tbody.innerHTML = `<tr><td colspan="7" class="empty" style="color:var(--danger);">查询失败：${esc(e.message)}</td></tr>`;
+    }
+  }
+
+  function renderDqTable() {
+    const activePill = document.querySelector('#dqPills .pill.active');
+    const sev = activePill ? activePill.dataset.sev : 'all';
+    let rows = state.dq;
+    if (sev !== 'all') rows = rows.filter(r => r.severity === sev);
+    if (!rows.length) {
+      document.getElementById('dqTableBody').innerHTML = `<tr><td colspan="5" class="empty">当前筛选无待核问题</td></tr>`;
+      return;
+    }
+    document.getElementById('dqTableBody').innerHTML = rows.map(q => {
+      const bCls = q.severity === 'high' ? 'b-danger' : q.severity === 'medium' ? 'b-warn' : 'b-muted';
+      const sLbl = q.severity === 'high' ? '高' : q.severity === 'medium' ? '中' : '低';
+      return `<tr class="${q.issue_type === 'enterprise_risk_blocked' ? 'row-blocked' : ''}">
+        <td><span class="badge ${bCls}">${sLbl}</span></td>
+        <td>${esc(ISSUE_LABELS[q.issue_type] || q.issue_type)}</td>
+        <td><strong>${esc(q.target_key)}</strong><div class="small-muted">${esc(q.target_table)}</div></td>
+        <td class="truncate-text">${esc(q.detail)}</td>
+        <td>${renderTrace(q.ods_trace)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function loadAll() {
+    hideError();
+    setStatus('loading', '正在拉取 ads 实时数据…');
+    try {
+      const [citiesRes, owners, supMatchRows, dqRes] = await Promise.all([
+        apiGet('v_map_city_overview?order=effective_section_amount_yuan.desc'),
+        apiGetAll('v_owner_profiles?order=city_name.asc,std_name.asc'),
+        apiGetAll('v_supplier_match?order=recommend_score.desc'),
+        apiGet('v_dq_review_queue?status=eq.open&order=severity_rank.asc,issue_id.asc'),
+      ]);
+      state.cities = citiesRes.data;
+      state.owners = owners;
+      state.supMatchRows = supMatchRows;
+      state.supUnique = dedupSuppliers(supMatchRows);
+      state.dq = dqRes.data;
+
+      const cityNames = state.cities.map(c => c.city_name).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+      const deviceNames = [...new Set(supMatchRows.map(r => r.device_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+      const projNames = [...new Set(supMatchRows.map(r => r.project_type).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
+      populateSelect('supCity', cityNames, '全部城市');
+      populateSelect('supDevice', deviceNames, `全部单个产品（${deviceNames.length}）`);
+      populateSelect('supProject', projNames, `全部工程类型（${projNames.length}）`);
+      populateSelect('ownCity', cityNames, '全部城市');
+      populateSelect('noticeCity', cityNames, '全部城市');
+
+      renderOverview();
+      renderCoopTable();
+      renderSuppliersTable();
+      renderOwnersTab();
+      renderDqTable();
+      if (state.noticeLoadedOnce) loadNotices();
+
+      const nowStr = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      setStatus('live', `实时已连接 · ${nowStr}`);
+    } catch (e) {
+      setStatus('err', '连接失败');
+      showError(e.message);
+    }
+  }
+
+  // Event bindings
+  document.getElementById('btnRefresh').addEventListener('click', loadAll);
+  document.getElementById('citySortSelect').addEventListener('change', renderCityTable);
+
+  document.querySelectorAll('#tabsNav .tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#tabsNav .tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`panel-${btn.dataset.tab}`).classList.add('active');
+      if (btn.dataset.tab === 'notices' && !state.noticeLoadedOnce) loadNotices();
+    });
+  });
+
+  document.querySelectorAll('#coopPills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#coopPills .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.coopTier = btn.dataset.tier;
+      renderCoopTable();
+    });
+  });
+
+  ['supSearch', 'supCity', 'supDevice', 'supProject', 'supOnlyVerified', 'supOnlyBlocked'].forEach(id => {
+    document.getElementById(id).addEventListener(id === 'supSearch' ? 'input' : 'change', renderSuppliersTable);
+  });
+
+  ['ownSearch', 'ownCity', 'ownBaseline', 'ownOnlyMatched'].forEach(id => {
+    document.getElementById(id).addEventListener(id === 'ownSearch' ? 'input' : 'change', renderOwnersTab);
+  });
+
+  document.querySelectorAll('#noticePills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#noticePills .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.noticeMode = btn.dataset.mode;
+      state.noticePage = 0;
+      loadNotices();
+    });
+  });
+  document.getElementById('noticeCity').addEventListener('change', () => { state.noticePage = 0; loadNotices(); });
+  document.getElementById('btnNoticeSearch').addEventListener('click', () => { state.noticePage = 0; loadNotices(); });
+  document.getElementById('noticeSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { state.noticePage = 0; loadNotices(); } });
+  document.getElementById('noticePrev').addEventListener('click', () => { if (state.noticePage > 0) { state.noticePage--; loadNotices(); } });
+  document.getElementById('noticeNext').addEventListener('click', () => { state.noticePage++; loadNotices(); });
+
+  document.querySelectorAll('#dqPills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dqPills .pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderDqTable();
+    });
+  });
+
+  loadAll();
+})();
+</script>
+</body>
+</html>

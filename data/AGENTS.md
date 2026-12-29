@@ -17,14 +17,15 @@
 ## 目录结构约定
 
 - `data/seeds/` — 经核定的人工/半自动映射字典（企业性质映射、6+1 发包主体映射、41 条真假合作分类字典、7×20 设备目录），用于数据驱动清洗。
-- `data/sql/migrations/` — 可复现的 Supabase 迁移脚本（按序编号：`001_*` ~ `004_*`）。
+- `data/sql/migrations/` — 可复现的 Supabase 迁移脚本（按序编号：`001_*` ~ `005_*`）。
 - `data/scripts/ingest/` — 本地 Python 导入脚本（读取根目录 `.env.local` 将只读原始材料写入 `ods` 与 `sec`）。
+- `data/preview/` — 直连 Supabase `ads` 只读接口的单文件业务核对页（供业务复核与前端联调参考，不替代正式前端工程）。
 
 ## 环境与基础设施约定
 
-- **数据库底座**：Supabase PostgreSQL 17（已初始化 5 个分层 Schema：`ods` / `dwd` / `dws` / `ads` / `sec`）。
-- **本地连接配置**：见仓库根目录 `.env.local`（已被 `.gitignore` 忽略），模板见 `.env.example`。
-- **开发期操作**：优先使用 Supabase MCP（`apply_migration` 执行 DDL，`execute_sql` 执行查询与验证）；批量导入本地 Excel/HTML 时使用 `data/scripts/ingest/` 下的 Python 脚本写入 `ods`。
+- **数据库底座**：Supabase PostgreSQL 17（已初始化 5 个分层 Schema：`ods` / `dwd` / `dws` / `ads` / `sec`；Data API 仅暴露 `ads`）。
+- **本地连接配置**：见仓库根目录 `.env.local`（已被 `.gitignore` 忽略），模板见 `.env.example`。IPv4 网络请优先使用 Session Pooler（`SUPABASE_POOLER_HOST`）。
+- **开发期操作**：`apply_migration` / `execute_sql` 或 `.venv/bin/python` 直连 Pooler 执行 DDL、导数与校验。
 
 ## 不可违背的工程与合规红线
 
