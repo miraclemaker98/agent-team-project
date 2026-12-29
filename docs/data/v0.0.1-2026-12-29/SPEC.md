@@ -113,8 +113,8 @@ flowchart TB
    - 字段：`norm_raw_text (text PK)`, `raw_examples (text[])`, `ownership (text)`, `legal_form (text)`, `listing_status (text)`, `operating_status (text)`, `parent_group_clue (text)`, `dq_note (text)`。
    - 规则：映射表中的 `待核实` 在入库时转为 `NULL`，原因写入 `dq_note`。
 
-2. **`dwd.dict_owner_category_map`**（甲方主体类别映射表，源自 `发包主体映射.csv`）
-   - 字段：`norm_raw_text (text PK)`, `std_category (text)`, `extracted_district (text)`, `extracted_parent_group (text)`, `implies_listing (boolean)`, `dq_note (text)`。
+2. **`dwd.dict_owner_category_map`**（甲方主体类别映射表，按 `发包主体分类标准与脏数据排查.md` 将 72 种旧写法收口为 6 个固定类别 + 待核实）
+   - 字段：`norm_raw_text (text PK)`, `std_category (text: 机关事业单位 / 市属综合国企 / 市属专业国企 / 区县属国资平台 / 功能区/园区平台 / 区县及园区专业国企，待核实置 NULL)`, `extracted_district (text)`, `extracted_parent_group (text)`, `implies_listing (boolean)`, `dq_note (text)`。
 
 3. **`dwd.dict_cooperation_map`**（中建合作记录真伪分类字典，离线预标 + 人工审核定稿，供 `ods → dwd` 确定性关联）
    - 字段：`norm_raw_text (text PK)`, `partner_tier (text NOT NULL: 真供货_八局 / 真供货_中建其他 / 参标未中标 / 反向合作_中建承建其厂房 / 联合体合作 / 暂无记录 / 待核实)`, `classify_method (text: rule / llm_assisted / manual_override)`, `review_note (text)`, `reviewed_by (text)`, `reviewed_at (timestamptz)`。
@@ -129,7 +129,7 @@ flowchart TB
    - 粒度：1 行 = 1 家独立法人/机构主体
    - 字段：
      - 标识：`enterprise_id (uuid PK)`, `std_name (text NOT NULL UNIQUE)`, `aliases (text[] DEFAULT '{}')`, `credit_code (text UNIQUE)`, `parent_group_clue (text)`
-     - 角色与基线：`is_owner (boolean DEFAULT false)`, `is_supplier (boolean DEFAULT false)`, `owner_category (text)`, `supplier_supply_type (text: 设备 / 材料 / 设备及材料)`, `in_summary_baseline (boolean DEFAULT false)`, `business_tags (text[] DEFAULT '{}')`, `business_desc (text)`
+     - 角色与基线：`is_owner (boolean DEFAULT false)`, `is_supplier (boolean DEFAULT false)`, `owner_category (text: 机关事业单位 / 市属综合国企 / 市属专业国企 / 区县属国资平台 / 功能区/园区平台 / 区县及园区专业国企，待核实置 NULL)`, `supplier_supply_type (text: 设备 / 材料 / 设备及材料)`, `in_summary_baseline (boolean DEFAULT false)`, `business_tags (text[] DEFAULT '{}')`, `business_desc (text)`
      - 地区：`region_code (text FK → dim_region)`, `city_name (text)`, `district_name (text)`, `reg_address (text)`, `region_conflict_flag (boolean DEFAULT false)`
      - 四维性质（未知一律 `NULL`）：`ownership (text)`, `legal_form (text)`, `listing_status (text)`, `operating_status (text)`, `nature_raw_note (text)`
      - 规模与风控：`scale_tier (text)`, `scale_raw (text)`, `is_blocked (boolean DEFAULT false)`, `block_reason (text)`, `has_rename_history (boolean DEFAULT false)`, `rename_note (text)`
@@ -170,7 +170,7 @@ flowchart TB
 
 10. **`dwd.dq_issues`**（数据质量异常与待核实队列）
     - 粒度：1 行 = 1 条需人工关注的数据质量问题
-    - 字段：`issue_id (bigserial PK)`, `batch_id (uuid)`, `target_table (text)`, `target_key (text)`, `issue_type (text: missing_city_conflict / nature_unverified / nature_contradiction / region_mismatch / amount_anomaly / enterprise_risk_blocked / enterprise_renamed / duplicate_notice_suspect)`, `severity (text: high / medium / low)`, `detail (text)`, `ods_trace (jsonb)`, `status (text DEFAULT 'open': open / resolved / ignored)`, `created_at (timestamptz DEFAULT now())`。
+    - 字段：`issue_id (bigserial PK)`, `batch_id (uuid)`, `target_table (text)`, `target_key (text)`, `issue_type (text: missing_city_conflict / nature_unverified / nature_contradiction / region_mismatch / amount_anomaly / enterprise_risk_blocked / enterprise_renamed / multi_or_non_legal_entity / duplicate_notice_suspect)`, `severity (text: high / medium / low)`, `detail (text)`, `ods_trace (jsonb)`, `status (text DEFAULT 'open': open / resolved / ignored)`, `created_at (timestamptz DEFAULT now())`。
 
 ---
 
@@ -193,7 +193,10 @@ flowchart TB
    - 全省汇总表内先识别合并块首格向下继承（补齐 197 行）；
    - 对整块为空的区域（常州 `A65:A75` 共 11 行），禁止跨块继承上一组（宿迁），改为按规范企业名 + 类别 + 业务描述回查 13 市分表唯一匹配回填；
    - 若匹配多个城市或证据冲突，置 `NULL` 并写入 `dwd.dq_issues (missing_city_conflict)`。
-3. **发包平台双口径隔离**：汇总表 220 条置 `in_summary_baseline = true`；分表去重（去除徐州第 5/7 行完全重复记录）后多出的 115 个名称置 `in_summary_baseline = false`，前端可切换查看，永不混加。
+3. **发包平台双口径隔离、去重与 6+1 分类清洗**：
+   - **去重与双口径**：汇总表 220 条置 `in_summary_baseline = true`；13 市分表（336 行）合并 2 组重复主体（徐州 `江苏淮海科技城发展集团有限公司` 重复行 + 宿迁 `宿迁经济开发集团有限公司` 带括号/不带括号重复行，均保留双来源 `ods_trace`）后共 334 家，超出汇总基线的 114 家置 `in_summary_baseline = false`，前端可切换查看，永不混加。
+   - **6+1 分类与剥离规则**：严格收口至 6 个固定类别（`机关事业单位` / `市属综合国企` / `市属专业国企` / `区县属国资平台` / `功能区/园区平台` / `区县及园区专业国企`）；括号内上级集团移入 `parent_group_clue`、区县移入 `district_name`、行业词保留在 `business_desc`、`上市/龙头` 降级进 `listing_status`/标签；跨界旧标签（如 `区属/功能区平台`、`市属功能区集团`）优先按名称是否含“经开区/高新区/新城/园区”归入 `功能区/园区平台`，否则归 `区县属国资平台`。
+   - **特殊主体与母子混写处理**：4 条多主体/泛指平台（如 `宿迁市宿城区/宿城区充电网络公司`、`徐州高新技术产业开发区管委会及徐州高新集团`、`无锡经开区（太湖新城）相关平台`、`江苏方洋集团有限公司/方洋能源科技有限公司`）及 1 条非公司制基金（`扬州苏能产业投资基金`），`owner_category` 置 `NULL` 并写入 `dwd.dq_issues (multi_or_non_legal_entity)`；母子公司括号混写（如 `淮安市城市资产经营有限公司（及子公司…）`）在 `std_name` 保留母公司规范全称，子公司移入 `aliases`。
 4. **供应链产品多对多拆解**：按顿号 `、`、加号 `+`、斜杠 `/` 拆分组合产品词（如 `光缆+接头盒` → `光缆`、`接头盒`），映射到 20 个标准产品词并去重入 `bridge_supplier_device`，同时保留 `raw_products_text`。
 5. **风险拦截与更名识别**：
    - `operating_status = '吊销未注销'` 或 `'注销'` → 自动置 `is_blocked = true`、写入高优先级 `dq_issues (enterprise_risk_blocked)`；
