@@ -24,10 +24,11 @@ flowchart LR
 **目标**：按 [SPEC.md](SPEC.md) 在 Supabase 中创建 `ods`、`sec`、`dwd` 的全部实体表、约束、索引与基础函数。
 
 - **交付物**：
-  - Supabase 迁移脚本：`001_create_ods_sec_tables.sql`、`002_create_dwd_star_schema.sql`、`003_create_cleaning_functions.sql`（同步落盘到仓库 `sql/migrations/` 以便版本控制与评审交接）。
-  - 初始化 `dwd.dim_region`（江苏省 13 市 + 124 区县标准字典与中心坐标）。
-  - 初始化 `dwd.dim_device_catalog`（7 类新能源工程 × 20 个标准产品词的 core/optional 规则）。
-  - 初始化 `dwd.dict_nature_map`（导入预标准化后的 [企业性质映射.csv](../../../Background-information/03-analysis-and-mappings/企业性质映射.csv)）、`dwd.dict_owner_category_map`（按 [发包主体分类标准与脏数据排查.md](../../../Background-information/03-analysis-and-mappings/发包主体分类标准与脏数据排查.md) 的 6+1 固定分类与剥离规则映射 72 种旧写法）与 `dwd.dict_cooperation_map`（41 条含中建合作文本的离线预标 + 人工审核定稿字典）。
+  - Supabase 迁移脚本：`001_create_ods_sec_tables.sql`、`002_create_dwd_star_schema.sql`、`003_create_cleaning_functions.sql`（同步落盘到仓库 `data/sql/migrations/` 以便版本控制与评审交接）。
+  - 标准种子字典落盘到 `data/seeds/`（数据驱动清洗，便于业务复核）：
+    - `dwd.dim_region`（江苏省 13 市 + 124 区县标准字典与中心坐标）；
+    - `dwd.dim_device_catalog`（7 类新能源工程 × 20 个标准产品词的 core/optional 规则）；
+    - `dwd.dict_nature_map`（预标准化后的企业性质四维映射）、`dwd.dict_owner_category_map`（按 [发包主体分类标准与脏数据排查.md](../../../Background-information/03-analysis-and-mappings/发包主体分类标准与脏数据排查.md) 的 6+1 固定分类与剥离规则映射 72 种旧写法）与 `dwd.dict_cooperation_map`（41 条含中建合作文本的离线预标 + 人工审核定稿字典）。
 - **验收标准**：
   - `list_tables` 确认 `ods`（4 表）、`sec`（1 表）、`dwd`（11 表）全部创建成功；
   - `dwd.dim_region` 覆盖全部 13 个地级市；`dwd.dict_nature_map`、`dwd.dict_owner_category_map` 与 `dwd.dict_cooperation_map` 字典行数核对一致，且 `dict_owner_category_map.std_category` 非空值全部落在 6 个固定枚举内。
@@ -39,9 +40,9 @@ flowchart LR
 **目标**：编写轻量、可重复执行的 Python 导入脚本，将工作区 3 份原始材料原样入库，不改业务原值。
 
 - **交付物**：
-  - `scripts/ingest/load_excel_owners.py`：读取 `江苏省13市新能源发包平台公司.xlsx`（全省汇总表 220 行 + 13 张城市清单 336 行）写入 `ods.raw_excel_owners`，记录 `sheet_name` 与精确 `source_row_num`。
-  - `scripts/ingest/load_excel_suppliers.py`：读取 `12.1江苏省新能源产业相关供应链单位目录.xlsx`（262 行），非敏感列写入 `ods.raw_excel_suppliers`，第 6–8 列（法人/持股/股权穿透）分流写入 `sec.enterprise_sensitive`（同时提取更名线索）。
-  - `scripts/ingest/load_html_notices.py`：解析存量招标情报快照 HTML（确认 `江苏省公共资源交易情况汇总快照_20261208.html` 与根目录 `江苏13市招标情报.html` 的记录集合，按批次标注来源），批量写入 `ods.raw_web_notices`。
+  - `data/scripts/ingest/load_excel_owners.py`：读取 `江苏省13市新能源发包平台公司.xlsx`（全省汇总表 220 行 + 13 张城市清单 336 行）写入 `ods.raw_excel_owners`，记录 `sheet_name` 与精确 `source_row_num`。
+  - `data/scripts/ingest/load_excel_suppliers.py`：读取 `12.1江苏省新能源产业相关供应链单位目录.xlsx`（262 行），非敏感列写入 `ods.raw_excel_suppliers`，第 6–8 列（法人/持股/股权穿透）分流写入 `sec.enterprise_sensitive`（同时提取更名线索）。
+  - `data/scripts/ingest/load_html_notices.py`：解析存量招标情报快照 HTML（确认 `江苏省公共资源交易情况汇总快照_20261208.html` 与 `Background-information/03-analysis-and-mappings/江苏13市招标情报.html` 的记录集合，按批次标注来源），批量写入 `ods.raw_web_notices`。
 - **验收标准**：
   - `SELECT count(*) FROM ods.raw_excel_owners WHERE is_summary_sheet = true` = **220**；`is_summary_sheet = false` = **336**；
   - `SELECT count(*) FROM ods.raw_excel_suppliers` = **262**；`SELECT count(*) FROM sec.enterprise_sensitive` = **262**；
@@ -82,7 +83,7 @@ flowchart LR
 **目标**：建立轻度汇总层与对外应用视图，配置最小权限并在 Supabase Data API 中暴露 `ads`。
 
 - **交付物**：
-  - 迁移脚本：`004_create_dws_ads_views.sql`（创建 2 个 `dws` 视图 + 5 个 `ads` 视图 + 权限授权语句）。
+  - 迁移脚本：`data/sql/migrations/004_create_dws_ads_views.sql`（创建 2 个 `dws` 视图 + 5 个 `ads` 视图 + 权限授权语句）。
   - 在 Supabase 项目配置中将 `ads` 加入 Exposed Schemas，确保 `ods`、`dwd`、`dws`、`sec` 不可被 `anon` 访问。
   - 运行 Supabase Security Advisors（MCP `get_advisors`）检查是否存在权限或 RLS 告警。
 - **验收标准**：
