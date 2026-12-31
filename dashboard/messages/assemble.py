@@ -111,6 +111,34 @@ for a in ads:
         if not x.get('lotAmountYuan'):history_prices(x)
     source='江苏省公共资源交易历史快照' if offline else 'Supabase · '+('省市历史快照' if 'snapshot' in a['source_platform'] else '江苏招采情报')
     add(x,source,latest=a['is_latest_stage'])
+if '--merge' in sys.argv and not offline and (ROOT/'feed.json').is_file():
+    previous=read(ROOT/'feed.json')
+    before=len(rows)
+    for r in previous:
+        key=r['id']
+        src=urlsplit(r['url'])
+        if src.scheme not in ('https','http') or not src.hostname:
+            raise ValueError('历史消息链接异常')
+        normalized=src.hostname.removeprefix('www.')+src.path+('?'+src.query if src.query else '')
+        uid=re.search(r'([\da-f-]{32,36})\.html?$',src.path,re.I)
+        old=urls.get(normalized) or ids.get(uid[1] if uid else normalized)
+        if not old:
+            title=re.sub(r'\s+','',r['title']).replace('（','(').replace('）',')')
+            candidate=names.get((r['city'],r['date'],title))
+            if candidate and all(not r.get(k) or not candidate.get(k) or r[k]==candidate[k] for k in ('code','lot','owner')):
+                old=candidate
+        if old:
+            old['id']=key
+            if old['type']==r['type']:
+                for field in ('owner','code','district','other'):
+                    if not old.get(field) and r.get(field):old[field]=r[field]
+                for field,fields in [('total',['total','proof2']),('lot',['lot','proof','budget','kind'])]:
+                    if not old[field] and r[field]:
+                        for f in fields:old[f]=r[f]
+                if not old['due'] and r['due']:old['due']=r['due']
+        else:
+            rows.append(r)
+    print('本轮命中',before,'历史合并后',len(rows),'净增加',len(rows)-len(previous))
 for r in rows:
     if re.search(r'万元[）)][：:约人民币]*[\d,.]+元',r['proof'] or ''):
         r.update(lot=None,kind='单位冲突待核',budget=None,conflict=True)
@@ -131,7 +159,7 @@ template=tpl.read_text('utf8')
 assert template.count('__ROWS__')==1
 if offline:
     template=template.replace('江苏 13 市公共资源交易平台、江苏政府采购网及 Supabase 历史视图','仓库内江苏省公共资源交易历史快照').replace('汇集市站、省政府采购网、官方补录和 Supabase 历史视图','读取仓库内的历史快照').replace('<option>Supabase</option><option>江苏政府采购网</option><option>市站与补录</option>','<option>江苏省公共资源交易历史快照</option>').replace('数据生成于','离线历史快照 · 看板生成于')
-elif '--ads' not in sys.argv:
+elif '--ads' not in sys.argv and not any(r['source'].startswith('Supabase') for r in rows):
     template=template.replace('及 Supabase 历史视图','').replace('、官方补录和 Supabase 历史视图','及可选补录').replace('<option>Supabase</option>','')
 output=ROOT.parent/('snapshot.html' if offline else 'index.html')
 output.write_text(template.replace('__BUILT__',now.strftime('%Y-%m-%d %H:%M')).replace('__ROWS__',data),encoding='utf8')

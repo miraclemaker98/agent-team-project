@@ -1,0 +1,60 @@
+"""One scheduled collection in an isolated temporary workspace."""
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import traceback
+from datetime import datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def publish(source, target):
+    temp = target.with_suffix(target.suffix + ".partial")
+    shutil.copyfile(source, temp)
+    temp.replace(target)
+
+
+def run(output, log):
+    with tempfile.TemporaryDirectory(prefix="tender-board-") as folder:
+        work = Path(folder)
+        scripts = work / "messages"
+        scripts.mkdir()
+        for pattern in ("*.py", "areas.json", "messages/*.py", "messages/board.html"):
+            for path in ROOT.glob(pattern):
+                shutil.copyfile(path, work / path.relative_to(ROOT))
+        feed = ROOT / "messages/feed.json"
+        if feed.exists():
+            shutil.copyfile(feed, scripts / "feed.json")
+        subprocess.run(
+            [sys.executable, "-B", "-X", "utf8", "messages/refresh_board.py", "--merge"],
+            cwd=work, stdout=log, stderr=subprocess.STDOUT, check=True,
+        )
+        records = json.loads((scripts / "feed.json").read_text(encoding="utf8"))
+        if not records or len({r["id"] for r in records}) != len(records):
+            raise ValueError("Invalid feed")
+        publish(scripts / "feed.json", feed)
+        publish(work / "index.html", ROOT / "index.html")
+        if output and output != ROOT / "index.html":
+            publish(work / "index.html", output)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    path = ROOT / "schedule.log"
+    if path.exists() and path.stat().st_size > 2_000_000:
+        path.replace(ROOT / "schedule.log.1")
+    with path.open("a", encoding="utf8") as log:
+        print(datetime.now(), "START", file=log, flush=True)
+        try:
+            run(args.output, log)
+        except Exception:
+            traceback.print_exc(file=log)
+            print(datetime.now(), "FAILED", file=log)
+            sys.exit(1)
+        print(datetime.now(), "OK", file=log)

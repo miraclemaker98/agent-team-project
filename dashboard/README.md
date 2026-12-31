@@ -44,3 +44,20 @@ python -B dashboard/messages/refresh_board.py --ads
 - `messages/cities.py` 和 `messages/province.py` 分别处理市站和省采购网。
 - `messages/sync.py` 读取可选的历史公告视图。
 - `messages/snapshot.py` 从已有快照中提取结构化数据，不执行原网页脚本。
+
+## Windows 每日定时采集
+
+使用中国标准时间、Python 3.11 以上版本并安装 lxml。在仓库根目录用当前用户的 PowerShell 执行以下命令。
+
+```powershell
+.\dashboard\install_schedule.ps1 -Python (Get-Command python).Source
+Get-ScheduledTaskInfo -TaskName JiangsuTenderBoard-zhh
+```
+
+每天北京时间 08:00、12:00、15:00 运行。可在安装命令后加 `-OutputFile "D:\看板\公告.html"`，将看板同步到已有目录中的指定 HTML 文件。该文件会被覆盖。请保留仓库和 Python 安装路径。
+
+任务在当前用户登录期间运行，允许锁屏。采集时需要联网。错过触发时间后由 Windows 安排补跑，运行中不重复启动。单次最长 45 分钟，失败后每隔 10 分钟重试，最多两次。
+
+每次在临时目录采集市站及江苏政府采购网，与本机 `dashboard/messages/feed.json` 合并去重。抓取或校验失败时保留旧版。成功后更新本机历史数据与 `dashboard/index.html`，已打开的页面需刷新。运行日志见 `dashboard/schedule.log`。任务不写入 Supabase 或 GitHub。
+
+手动试跑可执行 `Start-ScheduledTask -TaskName JiangsuTenderBoard-zhh`。如需更换路径或卸载，执行 `Unregister-ScheduledTask -TaskName JiangsuTenderBoard-zhh` 后按需重新安装。
