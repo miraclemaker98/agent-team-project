@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from db import ANALYSIS_DIR, RAW_DIR, get_conn, sha256_file
 
 SNAP_1 = RAW_DIR / "江苏省公共资源交易情况汇总快照_20261208.html"
-SNAP_2 = ANALYSIS_DIR / "江苏13市招标情报.html"
+SNAP_2 = ANALYSIS_DIR / "2026-12-29-江苏13市招标情报.html"
 
 
 def parse_snap1() -> list[tuple]:

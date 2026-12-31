@@ -104,40 +104,6 @@ def load_dict_nature_map(cur) -> int:
     return len(rows)
 
 
-def load_dict_owner_category_map(cur) -> int:
-    path = SEEDS_DIR / "dict_owner_category_map.csv"
-    rows = []
-    with path.open(encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            rows.append((
-                r["norm_raw_text"].strip(),
-                _null(r["raw_example"]),
-                _null(r["std_category"]),
-                _null(r["extracted_district"]),
-                _null(r["extracted_parent_group"]),
-                r["implies_listing"].strip().lower() == "true",
-                _null(r["dq_note"]),
-            ))
-    cur.executemany(
-        """
-        INSERT INTO dwd.dict_owner_category_map (
-            norm_raw_text, raw_example, std_category,
-            extracted_district, extracted_parent_group, implies_listing, dq_note
-        )
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
-        ON CONFLICT (norm_raw_text) DO UPDATE SET
-            raw_example            = EXCLUDED.raw_example,
-            std_category           = EXCLUDED.std_category,
-            extracted_district     = EXCLUDED.extracted_district,
-            extracted_parent_group = EXCLUDED.extracted_parent_group,
-            implies_listing        = EXCLUDED.implies_listing,
-            dq_note                = EXCLUDED.dq_note
-        """,
-        rows,
-    )
-    return len(rows)
-
-
 def load_dict_cooperation_map(cur) -> int:
     path = SEEDS_DIR / "dict_cooperation_map.csv"
     rows = []
@@ -172,7 +138,6 @@ def main() -> None:
                 "dim_region": load_dim_region(cur),
                 "dim_device_catalog": load_dim_device_catalog(cur),
                 "dict_nature_map": load_dict_nature_map(cur),
-                "dict_owner_category_map": load_dict_owner_category_map(cur),
                 "dict_cooperation_map": load_dict_cooperation_map(cur),
             }
         conn.commit()

@@ -107,3 +107,5 @@ region_code,province_name,city_name,district_name,region_level,lat,lng
 321322,江苏省,宿迁,沭阳县,district,,
 321323,江苏省,宿迁,泗阳县,district,,
 321324,江苏省,宿迁,泗洪县,district,,
+110000,北京市,北京,,city,39.9042,116.4074
+500000,重庆市,重庆,,city,29.563,106.5516

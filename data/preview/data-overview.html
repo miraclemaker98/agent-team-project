@@ -471,7 +471,7 @@
     <button class="tab active" data-tab="overview">总览与 13 市</button>
     <button class="tab" data-tab="coop">真假合作核对 <span class="cnt" id="cntCoop">-</span></button>
     <button class="tab" data-tab="suppliers">供应商查厂 &amp; 风控 <span class="cnt" id="cntSup">-</span></button>
-    <button class="tab" data-tab="owners">甲方 6+1 分类 <span class="cnt" id="cntOwn">-</span></button>
+    <button class="tab" data-tab="owners">业主单位清单 <span class="cnt" id="cntOwn">-</span></button>
     <button class="tab" data-tab="notices">招标公告 <span class="cnt" id="cntNot">-</span></button>
     <button class="tab" data-tab="dq">待核清单 <span class="cnt" id="cntDq">-</span></button>
   </div>
@@ -484,9 +484,9 @@
   <section class="panel active" id="panel-overview">
     <div class="kpi-grid">
       <div class="kpi">
-        <div class="kpi-label">发包平台甲方（去重后）</div>
+        <div class="kpi-label">业主单位（v5.0 权威清单）</div>
         <div class="kpi-value" id="kpiOwners">-</div>
-        <div class="kpi-sub" id="kpiOwnersSub">汇总基线 / 分表扩展</div>
+        <div class="kpi-sub" id="kpiOwnersSub">央企 / 省市属平台</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">供应链单位</div>
@@ -519,8 +519,9 @@
         </div>
         <select class="select" id="citySortSelect">
           <option value="effective_section_amount_yuan">按有效标段金额排序</option>
+          <option value="owner_contract_amt_3y_wan">按业主近3年发包额排序</option>
           <option value="energy_notice_cnt">按新能源公告数排序</option>
-          <option value="owner_baseline_cnt">按基线甲方数排序</option>
+          <option value="owner_cnt">按业主单位数排序</option>
           <option value="supplier_ok_cnt">按合格供应商数排序</option>
           <option value="large_project_2e_cnt">按 ≥2 亿大项目排序</option>
         </select>
@@ -530,18 +531,19 @@
           <thead>
             <tr>
               <th>城市</th>
-              <th class="num">基线甲方</th>
-              <th class="num">扩展甲方</th>
+              <th class="num">业主总数</th>
+              <th class="num">央企 / 平台</th>
+              <th class="num">近3年发包(万元)</th>
               <th class="num">合格供应商</th>
               <th class="num">风险拦截</th>
               <th class="num">有效标段数</th>
               <th class="num">新能源公告</th>
               <th class="num">≥2 亿项目</th>
-              <th style="min-width:210px;">有效标段总金额（亿元）</th>
+              <th style="min-width:190px;">有效标段总金额（亿元）</th>
             </tr>
           </thead>
           <tbody id="cityTableBody">
-            <tr><td colspan="9" class="empty">加载中…</td></tr>
+            <tr><td colspan="10" class="empty">加载中…</td></tr>
           </tbody>
         </table>
       </div>
@@ -634,13 +636,18 @@
     </div>
   </section>
 
-  <!-- TAB 4: Owners 6+1 -->
+  <!-- TAB 4: Owners v5.0 -->
   <section class="panel" id="panel-owners">
+    <div class="callout info">
+      <strong>🔒 隐私物理隔离演示（生产级合规架构）：</strong>
+      原表 J 列「主要领导姓名」与 K 列「负责人姓名」已在入库瞬间物理分流至受限表 <code>sec.owner_contacts</code>（启用 RLS 且未对 Data API 暴露，匿名请求返回 <code>HTTP 406</code> 拒绝）；
+      本页与 <code>ads.v_owner_profiles</code> 仅返回脱敏后的下设机构名称与 <code>has_sec_contacts</code> 安全护盾标记。16 家三桶油发包指标原值为 <code>/</code>，已严格存为 <code>NULL</code>（绝不填 0）。
+    </div>
     <div class="card">
       <div class="card-head">
         <div>
-          <h2 class="card-title">发包平台 6+1 固定类别分布</h2>
-          <p class="card-desc">点击任意卡片即可筛选下方名录 · 徐州与宿迁 2 组重复行已合并保留多条溯源；5 条多主体/非法人基金保持待核实（NULL）</p>
+          <h2 class="card-title">业主单位 4 大类别分布（v5.0 · 223 家）</h2>
+          <p class="card-desc">点击任意卡片即可筛选下方名录 · 旧版发包平台台账已彻底作废清场，当前数据 100% 来自《【5.0】江苏省新能源业主单位清单(1).xlsx》</p>
         </div>
       </div>
       <div class="card-body">
@@ -651,31 +658,35 @@
     <div class="card">
       <div class="card-body">
         <div class="filter-bar">
-          <input class="input search" id="ownSearch" placeholder="搜索甲方名称 / 业务方向 / 别名…" />
-          <select class="select" id="ownCity"><option value="">全部城市</option></select>
-          <select class="select" id="ownBaseline">
-            <option value="">全部口径（334）</option>
-            <option value="true">仅汇总基线</option>
-            <option value="false">仅分表扩展</option>
+          <input class="input search" id="ownSearch" placeholder="搜索单位名称 / 主营业务 / 实控人 / 下设机构 / 别名…" />
+          <select class="select" id="ownCity"><option value="">全部地市（含省外总部）</option></select>
+          <select class="select" id="ownNature">
+            <option value="">全部企业性质</option>
+            <option value="央企">央企</option>
+            <option value="国企">国企</option>
+            <option value="政府派出机构/事业单位">政府派出机构/事业单位</option>
+            <option value="__NULL__">留空 / 特殊性质待核</option>
           </select>
-          <label class="toggle"><input type="checkbox" id="ownOnlyMatched" /> 仅看与公告重叠甲方</label>
+          <label class="toggle"><input type="checkbox" id="ownOnlyAlert" /> 仅看更名/地市冲突/待核</label>
+          <label class="toggle"><input type="checkbox" id="ownOnlyMatched" /> 仅看与公告重叠</label>
           <span style="font-size:12px;color:var(--text-muted);" id="ownResultCount"></span>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th style="width:230px;">发包主体规范名称</th>
-                <th style="width:110px;">市 / 区县</th>
-                <th style="width:135px;">6+1 主体类别</th>
-                <th style="width:90px;">口径</th>
-                <th style="width:95px;" class="num">关联公告</th>
-                <th>新能源核心业务方向</th>
-                <th style="width:95px;">溯源</th>
+                <th style="min-width:225px;">单位名称 / 安全与风险标记</th>
+                <th style="width:95px;">地市 / 区县</th>
+                <th style="width:130px;">类别 / 性质</th>
+                <th style="width:90px;" class="num">注册资本(亿)</th>
+                <th style="width:125px;" class="num">近3年发包</th>
+                <th style="width:76px;" class="num">关联公告</th>
+                <th style="min-width:220px;">主营业务 / 脱敏下设机构</th>
+                <th style="width:90px;">溯源</th>
               </tr>
             </thead>
             <tbody id="ownTableBody">
-              <tr><td colspan="7" class="empty">加载中…</td></tr>
+              <tr><td colspan="8" class="empty">加载中…</td></tr>
             </tbody>
           </table>
         </div>
@@ -800,19 +811,20 @@
 
   const ISSUE_LABELS = {
     enterprise_risk_blocked: '经营风险拦截',
+    entity_not_found_suspect: '主体疑似笔误未查到',
+    subsidiary_risk_alert: '子公司破产重整预警',
     multi_or_non_legal_entity: '多主体/非公司法人',
     missing_city_conflict: '城市归属冲突',
     amount_anomaly: '异常金额/测试公告',
     enterprise_renamed: '企业更名提醒',
     nature_contradiction: '性质描述矛盾',
-    nature_unverified: '所有制待核实',
-    region_mismatch: '区域地址冲突',
+    nature_unverified: '企业性质待核实',
+    region_mismatch: '地市归属冲突',
     duplicate_notice_suspect: '疑似转载重复公告',
   };
 
   const OWNER_CATS_ORDER = [
-    '市属综合国企', '区县属国资平台', '市属专业国企',
-    '功能区/园区平台', '机关事业单位', '区县及园区专业国企', '待核实'
+    '市属平台', '央企（三桶油）', '五大六小', '省属平台'
   ];
 
   function esc(v) {
@@ -924,8 +936,10 @@
   }
 
   function renderOverview() {
-    const totalBaseline = state.cities.reduce((s, c) => s + Number(c.owner_baseline_cnt || 0), 0);
-    const totalExt = state.cities.reduce((s, c) => s + Number(c.owner_ext_cnt || 0), 0);
+    const totalJsOwners = state.cities.reduce((s, c) => s + Number(c.owner_cnt || 0), 0);
+    const totalCentral = state.owners.filter(o => o.owner_category === '五大六小' || o.owner_category === '央企（三桶油）').length;
+    const totalPlatform = state.owners.filter(o => o.owner_category === '省属平台' || o.owner_category === '市属平台').length;
+    const totalSec = state.owners.filter(o => o.has_sec_contacts).length;
     const totalSupOk = state.cities.reduce((s, c) => s + Number(c.supplier_ok_cnt || 0), 0);
     const totalSupBlk = state.cities.reduce((s, c) => s + Number(c.supplier_blocked_cnt || 0), 0);
     const totalEffSec = state.cities.reduce((s, c) => s + Number(c.effective_section_cnt || 0), 0);
@@ -936,7 +950,7 @@
     const coopFake = coopNonBlank.length - coopVerified;
 
     document.getElementById('kpiOwners').innerHTML = `${state.owners.length}<span class="unit">家</span>`;
-    document.getElementById('kpiOwnersSub').textContent = `汇总基线 ${totalBaseline} / 分表扩展 ${totalExt}`;
+    document.getElementById('kpiOwnersSub').textContent = `央企 ${totalCentral} / 平台 ${totalPlatform} · 江苏 ${totalJsOwners} / 省外 ${state.owners.length - totalJsOwners} · 🔒${totalSec} 已隔离`;
 
     document.getElementById('kpiSuppliers').innerHTML = `${state.supUnique.length}<span class="unit">家</span>`;
     document.getElementById('kpiSuppliersSub').textContent = `合格 ${totalSupOk} / 风险拦截 ${totalSupBlk} / 更名提醒 ${renamedCnt}`;
@@ -962,10 +976,12 @@
     const maxAmt = Math.max(...rows.map(r => Number(r.effective_section_amount_yuan || 0)), 1);
     document.getElementById('cityTableBody').innerHTML = rows.map(c => {
       const pct = Math.max(2, Math.round(Number(c.effective_section_amount_yuan || 0) / maxAmt * 100));
+      const contractWan = c.owner_contract_amt_3y_wan != null ? Number(c.owner_contract_amt_3y_wan).toLocaleString('zh-CN', { maximumFractionDigits: 1 }) : '-';
       return `<tr>
         <td><strong>${esc(c.city_name)}</strong></td>
-        <td class="num">${c.owner_baseline_cnt}</td>
-        <td class="num">${c.owner_ext_cnt}</td>
+        <td class="num"><strong>${c.owner_cnt}</strong></td>
+        <td class="num">${c.owner_central_cnt} / ${c.owner_platform_cnt}</td>
+        <td class="num" style="font-variant-numeric:tabular-nums;">${contractWan}<div class="small-muted">${c.owner_contract_cnt_3y || 0} 笔</div></td>
         <td class="num">${c.supplier_ok_cnt}</td>
         <td class="num">${c.supplier_blocked_cnt > 0 ? `<span class="badge b-danger">${c.supplier_blocked_cnt}</span>` : '0'}</td>
         <td class="num">${Number(c.effective_section_cnt).toLocaleString()}</td>
@@ -1074,10 +1090,10 @@
       const isActive = state.ownerCat === k;
       return `<div class="cat-item${isActive ? ' active' : ''}" data-cat="${esc(k)}">
         <div class="cat-item-top">
-          <strong>${esc(k === '待核实' ? '待核实（多主体/基金）' : k)}</strong>
+          <strong>${esc(k)}</strong>
           <span><strong>${cnt}</strong> 家</span>
         </div>
-        <div class="bar-track"><div class="bar-fill ${k === '待核实' ? 'warn' : 'ok'}" style="width:${pct}%"></div></div>
+        <div class="bar-track"><div class="bar-fill ${(k === '五大六小' || k === '央企（三桶油）') ? '' : 'ok'}" style="width:${pct}%"></div></div>
       </div>`;
     }).join('');
 
@@ -1091,36 +1107,63 @@
 
     const kw = document.getElementById('ownSearch').value.trim().toLowerCase();
     const city = document.getElementById('ownCity').value;
-    const base = document.getElementById('ownBaseline').value;
+    const nat = document.getElementById('ownNature').value;
+    const onlyAlert = document.getElementById('ownOnlyAlert').checked;
     const onlyMatched = document.getElementById('ownOnlyMatched').checked;
 
     const list = state.owners.filter(o => {
       const cat = o.owner_category || '待核实';
       if (state.ownerCat !== 'ALL' && cat !== state.ownerCat) return false;
       if (city && o.city_name !== city) return false;
-      if (base !== '' && String(o.in_summary_baseline) !== base) return false;
+      if (nat === '__NULL__' && o.owner_enterprise_nature != null) return false;
+      if (nat && nat !== '__NULL__' && o.owner_enterprise_nature !== nat) return false;
+      if (onlyAlert && !(o.has_rename_history || o.region_conflict_flag || o.owner_enterprise_nature == null || (o.owner_audit_note || '').includes('破产'))) return false;
       if (onlyMatched && Number(o.matched_notice_cnt || 0) === 0) return false;
       if (kw) {
-        const hay = `${o.std_name} ${(o.aliases || []).join(' ')} ${o.business_desc || ''}`.toLowerCase();
+        const hay = `${o.std_name} ${(o.aliases || []).join(' ')} ${o.business_desc || ''} ${o.actual_controller || ''} ${(o.sub_org_names || []).join(' ')} ${o.owner_audit_note || ''}`.toLowerCase();
         if (!hay.includes(kw)) return false;
       }
       return true;
-    }).sort((a, b) => Number(b.matched_notice_cnt || 0) - Number(a.matched_notice_cnt || 0) || (a.city_name || '').localeCompare(b.city_name || '', 'zh-CN'));
+    }).sort((a, b) => Number(b.contract_amt_3y_wan || -1) - Number(a.contract_amt_3y_wan || -1) || Number(b.matched_notice_cnt || 0) - Number(a.matched_notice_cnt || 0));
 
-    document.getElementById('ownResultCount').textContent = `命中 ${list.length} 家甲方`;
+    document.getElementById('ownResultCount').textContent = `命中 ${list.length} 家业主`;
     if (!list.length) {
-      document.getElementById('ownTableBody').innerHTML = `<tr><td colspan="7" class="empty">无匹配甲方记录</td></tr>`;
+      document.getElementById('ownTableBody').innerHTML = `<tr><td colspan="8" class="empty">无匹配业主记录</td></tr>`;
       return;
     }
-    document.getElementById('ownTableBody').innerHTML = list.slice(0, 120).map(o => `<tr>
-      <td><strong>${esc(o.std_name)}</strong>${(o.aliases || []).length ? `<div class="small-muted">别名：${esc(o.aliases.join(' / '))}</div>` : ''}</td>
-      <td>${esc(o.city_name || '-')}${o.district_name ? `<div class="small-muted">${esc(o.district_name)}</div>` : ''}</td>
-      <td>${o.owner_category ? `<span class="badge b-primary">${esc(o.owner_category)}</span>` : `<span class="badge b-warn">待核实</span>`}</td>
-      <td>${o.in_summary_baseline ? '<span class="badge b-ok">汇总基线</span>' : '<span class="badge b-muted">分表扩展</span>'}</td>
-      <td class="num">${o.matched_notice_cnt > 0 ? `<span class="badge b-ok">${o.matched_notice_cnt} 条</span>` : '0'}</td>
-      <td class="truncate-text" style="font-size:12px;color:var(--text-secondary);">${esc(o.business_desc || '-')}</td>
-      <td>${renderTrace(o.ods_trace)}</td>
-    </tr>`).join('') + (list.length > 120 ? `<tr><td colspan="7" class="empty" style="padding:12px;">已展示前 120 家（共 ${list.length} 家），请按城市或类别筛选。</td></tr>` : '');
+    document.getElementById('ownTableBody').innerHTML = list.slice(0, 120).map(o => {
+      const badges = [];
+      if (o.has_sec_contacts) badges.push(`<span class="badge b-purple" title="主要领导及负责人姓名已物理隔离至私有 sec.owner_contacts">🔒 领导已隔离</span>`);
+      if (o.has_rename_history) badges.push(`<span class="badge b-warn">已更名</span>`);
+      if (o.region_conflict_flag) badges.push(`<span class="badge b-danger">地市冲突</span>`);
+      if ((o.owner_audit_note || '').includes('破产')) badges.push(`<span class="badge b-danger">子公司破产预警</span>`);
+      const contractCell = o.contract_amt_3y_wan != null
+        ? `<strong>${Number(o.contract_amt_3y_wan).toLocaleString('zh-CN', { maximumFractionDigits: 1 })}</strong> 万<div class="small-muted">${o.contract_cnt_3y ?? '-'} 笔</div>`
+        : `<span class="badge b-muted">暂无 (NULL)</span>`;
+      const catCls = (o.owner_category === '五大六小' || o.owner_category === '央企（三桶油）') ? 'b-primary' : (o.owner_category === '省属平台' ? 'b-ok' : 'b-muted');
+      const subOrgs = (o.sub_org_names || []).length
+        ? `<div class="tag-list" style="margin-top:4px;">${o.sub_org_names.map(s => `<span class="badge b-muted">${esc(s)}</span>`).join('')}</div>`
+        : '';
+      return `<tr>
+        <td>
+          <strong>${esc(o.std_name)}</strong>
+          ${badges.length ? `<div class="tag-list" style="margin-top:3px;">${badges.join('')}</div>` : ''}
+          ${(o.aliases || []).length ? `<div class="small-muted">别名：${esc(o.aliases.join(' / '))}</div>` : ''}
+          ${o.actual_controller ? `<div class="small-muted">实控：${esc(o.actual_controller)}</div>` : ''}
+          ${o.owner_audit_note ? `<div class="small-muted" style="color:var(--warn);">核查：${esc(o.owner_audit_note)}</div>` : ''}
+        </td>
+        <td>${esc(o.city_name || '-')}${o.district_name ? `<div class="small-muted">${esc(o.district_name)}</div>` : ''}</td>
+        <td>
+          <span class="badge ${catCls}">${esc(o.owner_category || '待核实')}</span>
+          <div class="small-muted">${esc(o.owner_enterprise_nature || '待核实 (NULL)')}</div>
+        </td>
+        <td class="num">${o.reg_capital_yi != null ? Number(o.reg_capital_yi).toLocaleString('zh-CN', { maximumFractionDigits: 2 }) : '-'}</td>
+        <td class="num">${contractCell}</td>
+        <td class="num">${o.matched_notice_cnt > 0 ? `<span class="badge b-ok">${o.matched_notice_cnt} 条</span>` : '0'}</td>
+        <td class="truncate-text" style="font-size:12px;color:var(--text-secondary);">${esc(o.business_desc || '-')}${subOrgs}</td>
+        <td>${renderTrace(o.ods_trace)}</td>
+      </tr>`;
+    }).join('') + (list.length > 120 ? `<tr><td colspan="8" class="empty" style="padding:12px;">已展示前 120 家（共 ${list.length} 家），请按地市、类别或关键词筛选。</td></tr>` : '');
   }
 
   async function loadNotices() {
@@ -1222,12 +1265,13 @@
       state.dq = dqRes.data;
 
       const cityNames = state.cities.map(c => c.city_name).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+      const ownCityNames = [...new Set(owners.map(o => o.city_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
       const deviceNames = [...new Set(supMatchRows.map(r => r.device_name).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
       const projNames = [...new Set(supMatchRows.map(r => r.project_type).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
       populateSelect('supCity', cityNames, '全部城市');
       populateSelect('supDevice', deviceNames, `全部单个产品（${deviceNames.length}）`);
       populateSelect('supProject', projNames, `全部工程类型（${projNames.length}）`);
-      populateSelect('ownCity', cityNames, '全部城市');
+      populateSelect('ownCity', ownCityNames, '全部地市（含省外总部）');
       populateSelect('noticeCity', cityNames, '全部城市');
 
       renderOverview();
@@ -1272,7 +1316,7 @@
     document.getElementById(id).addEventListener(id === 'supSearch' ? 'input' : 'change', renderSuppliersTable);
   });
 
-  ['ownSearch', 'ownCity', 'ownBaseline', 'ownOnlyMatched'].forEach(id => {
+  ['ownSearch', 'ownCity', 'ownNature', 'ownOnlyAlert', 'ownOnlyMatched'].forEach(id => {
     document.getElementById(id).addEventListener(id === 'ownSearch' ? 'input' : 'change', renderOwnersTab);
   });
 
