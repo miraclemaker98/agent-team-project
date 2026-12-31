@@ -8,6 +8,8 @@ import tempfile
 import traceback
 from datetime import datetime
 from pathlib import Path
+from notify import deliver
+import ingest
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -36,10 +38,16 @@ def run(output, log):
         records = json.loads((scripts / "feed.json").read_text(encoding="utf8"))
         if not records or len({r["id"] for r in records}) != len(records):
             raise ValueError("Invalid feed")
+        previous = json.loads(feed.read_text("utf8")) if feed.exists() else []
         publish(scripts / "feed.json", feed)
         publish(work / "index.html", ROOT / "index.html")
         if output and output != ROOT / "index.html":
             publish(work / "index.html", output)
+        deliver(records, previous, log)
+        if ingest.CONFIG.is_file():
+            ingest.sync(records, log)
+        else:
+            print("Supabase disabled: no local configuration", file=log)
 
 
 if __name__ == "__main__":

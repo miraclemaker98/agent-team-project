@@ -58,6 +58,18 @@ Get-ScheduledTaskInfo -TaskName JiangsuTenderBoard-zhh
 
 任务在当前用户登录期间运行，允许锁屏。采集时需要联网。错过触发时间后由 Windows 安排补跑，运行中不重复启动。单次最长 45 分钟，失败后每隔 10 分钟重试，最多两次。
 
-每次在临时目录采集市站及江苏政府采购网，与本机 `dashboard/messages/feed.json` 合并去重。抓取或校验失败时保留旧版。成功后更新本机历史数据与 `dashboard/index.html`，已打开的页面需刷新。运行日志见 `dashboard/schedule.log`。任务不写入 Supabase 或 GitHub。
+每次在临时目录采集市站及江苏政府采购网，与本机 `dashboard/messages/feed.json` 合并去重。抓取或校验失败时保留旧版。成功后更新本机历史数据与 `dashboard/index.html`，已打开的页面需刷新。运行日志见 `dashboard/schedule.log`。配置入库后自动同步 Supabase。任务不向 GitHub 上传数据。
+
+## Supabase 看板入库
+
+定时任务调用 `messages/ingest.py`，通过 ads.zhh_sync 分批同步到 ads.zhh_notices。该表是独立看板副本，与历史视图存在重叠，不可直接相加。采购意向用 is_intent 单独标识。标段金额、工程总投资、预算均以元存储。payload 保存原始看板字段。
+
+新环境需在已有 ads 架构并启用相应 Data API 的项目中部署一次。用 `secrets.token_hex(32)` 生成专用随机令牌，在本机将令牌文本的 SHA-256 十六进制摘要替换到 ingest.sql 的 TOKEN_SHA256 后再执行 SQL。将项目地址、公开 API key 和原始令牌保存在本机 `dashboard/.env.zhh`，JSON 字段分别为 url、key、token。此文件含敏感信息，请勿共享。已部署环境无需重建。
+
+在 dashboard 下执行 `python messages/ingest.py --probe` 可检查连接。去掉 --probe 即可单独重同步本地记录。每批最多 150 条，按 ID 更新有变化的记录，URL 唯一，逐条比对 JSON。不删除云端记录。若中途断网，已提交批次保留，下一次成功运行会重传并校验全量。缺少配置时仅更新本地。
+
+## 可选推送
+
+在 dashboard 下执行 `python messages/notify.py preview` 可查看本地样例。用 `python messages/notify.py enable feishu` 设置飞书群机器人 Webhook 和可选签名密钥。个人微信需先安装 OpenClaw、登录 openclaw-weixin 插件并确认接收者 ID，再运行 `python messages/notify.py enable wechat`。将 enable 换成 disable 即可关闭对应渠道。设置和发送进度存放在用户目录 .jiangsu-board 下，请勿共享。默认关闭，启用后从当前记录开始计算新增。
 
 手动试跑可执行 `Start-ScheduledTask -TaskName JiangsuTenderBoard-zhh`。如需更换路径或卸载，执行 `Unregister-ScheduledTask -TaskName JiangsuTenderBoard-zhh` 后按需重新安装。
