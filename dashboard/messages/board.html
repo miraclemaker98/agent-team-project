@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>江苏招采 · 消息看板</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f6fa;margin:0;color:#162643;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;--blue:#255ad9;--mute:#687a94;--line:#e5eaf2}button,input,select,a{font:inherit;color:inherit}button,a,select{cursor:pointer;transition:background .15s,border-color .15s}input,select,button{border:1px solid #dce3ed;border-radius:8px;background:white;padding:0 12px;height:36px;min-width:0}button,a.btn{display:inline-flex;justify-content:center;align-items:center;gap:7px;white-space:nowrap;text-decoration:none}button:hover,select:hover{background:#f3f7ff;border-color:#a8bfef}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus,select:focus,a:focus-visible{outline:2px solid #81b0ff;outline-offset:1px}svg{vertical-align:middle;flex-shrink:0}header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1550px;width:94%;margin:auto}.bar,.flex,.spread,nav,.buttons,.filter,.quick,.meta{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.bar{height:68px;gap:4vw}.logo{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:750;color:#13274d;letter-spacing:1px;white-space:nowrap}.logo svg{width:36px;height:36px}.bar>span{margin-left:auto;color:#576986;font-size:13px;white-space:nowrap}nav{height:100%;gap:2.4vw}nav button,.bare,.link,.icon{border:none;background:none;padding:0;height:auto;border-radius:4px}nav button{height:100%;color:#536783;border-radius:0;border-bottom:3px solid transparent;padding:3px 4px 0;font-size:15px}nav button.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:650}.count{font-size:11px;background:#edf2fb;border-radius:5px;padding:1px 6px}.hero{padding:24px 0 20px}h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:.3px}h2{font-size:17px}h3{font-size:15px}small,.sub,.meta,.muted{color:var(--mute);font-size:12px}.sub{margin-top:4px;font-size:13px}.mainbtn,a.btn{background:var(--blue);color:white;border:1px solid var(--blue);border-radius:8px;padding:0 15px;height:38px}.mainbtn:hover,a.btn:hover{background:#174bc4}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px}.card,.tile{box-shadow:0 2px 5px #223f7404;border:1px solid var(--line);border-radius:14px;background:white;min-width:0}.tile{display:block;height:auto;text-align:left;position:relative;padding:18px 20px;white-space:normal;overflow:hidden}.tile:hover,.tile.on{border-color:var(--tone);background:white}.tile.on{box-shadow:0 0 0 2px var(--tint)}.t0{--tone:#2461dc;--tint:#eaf1ff}.t1{--tone:#00897b;--tint:#e1f7f3}.t2{--tone:#8052d8;--tint:#f1ebff}.t3{--tone:#c46a0b;--tint:#fff1dc}.tile .pic{height:32px;width:32px;display:grid;place-items:center;border-radius:9px;background:var(--tint);color:var(--tone)}.tile b{font-size:15px}.big{font:650 33px/1.15 'Segoe UI',sans-serif;margin:10px 0 5px;letter-spacing:-1px}.tile small strong{color:var(--tone);margin-left:5px}.spark{position:absolute;bottom:18px;right:6%;width:41%;height:53px;overflow:visible}.tile .go{position:absolute;right:16px;top:22px;color:#91a1bc}.layout{display:grid;grid-template-columns:minmax(0,1fr) 304px;gap:18px;align-items:start}.card{overflow:hidden}.pad{padding:18px 20px}.head{padding:18px 20px 12px}.head h2{display:flex;align-items:center;gap:9px}.head .count{font-size:13px;color:var(--blue);font-weight:550}.link{color:var(--blue);font-size:13px}.filter,.quick{flex-wrap:wrap;padding:0 20px 12px;gap:8px}.filter>*{font-size:13px}.search{position:relative;flex:1;min-width:170px}.search svg{position:absolute;top:10px;left:11px;color:#8292a9}.search input{width:100%;padding-left:34px;background:#f9fbfd}input::placeholder{color:#93a0b5}.quick button{font-size:13px;padding:0 11px;height:30px;border-radius:7px;background:#f3f6fa;color:#556782;border:none}.quick .on,.quick button:hover,button.chosen{color:var(--blue);background:#eaf1ff;font-weight:600}.quick{padding-bottom:16px}.right{margin-left:auto}.more{padding:0 20px 13px;font-size:13px;color:#536783;display:flex;align-items:center;flex-wrap:wrap;gap:9px}.more input{width:112px}.more label{display:flex;align-items:center;gap:5px}.more input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue)}[hidden]{display:none!important}table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}th{font-weight:500;color:#576b88;background:#f6f8fc;white-space:nowrap;padding:12px 8px;border-block:1px solid var(--line)}td{padding:15px 8px;border-bottom:1px solid #eef1f6;vertical-align:middle}td:first-child,th:first-child{padding-left:20px}td:last-child,th:last-child{padding-right:17px}tbody tr{cursor:pointer}tbody tr:hover{background:#f7faff}td.money,th.money{text-align:right;white-space:nowrap}td.money{font-size:14px;font-weight:600}.money small{display:block;margin-top:4px;font-size:11px;font-weight:400}.money span{color:#a8b4c7;font-weight:400}.title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:none;border:0;height:auto;padding:0;text-align:left;white-space:normal;font-weight:600;font-size:14px;line-height:1.6;word-break:break-word}.title:hover{background:transparent;color:var(--blue)}.type{background:var(--tint);color:var(--tone);border-radius:5px;padding:4px 8px;font-size:12px;white-space:nowrap;font-weight:550}.meta{flex-wrap:wrap;gap:5px 9px;margin-top:6px}.meta span{display:inline-flex;align-items:center;gap:3px}.due{white-space:nowrap}.due small{display:block;margin-top:4px}.hot{color:#d05428}.cool{color:#00856d}.icon{width:30px;height:30px;color:#9caec6}.saved{color:#ed9b19}.saved svg{fill:#ffcb56}.empty{padding:54px 10px;color:#7587a3;text-align:center}.paging{padding:14px 18px;color:#64758e;font-size:13px;display:flex;gap:8px;align-items:center}.paging button{min-width:30px;height:30px;padding:0 8px}.paging button.on{background:var(--blue);color:white;border-color:var(--blue)}aside{display:grid;gap:16px}.sidehead{padding:18px 18px 6px}.sidehead h2{display:flex;align-items:center;gap:7px;font-size:16px}.sidehead h2 svg{color:var(--blue)}#clock h2 svg{color:#e47534}.ticker{display:block;text-align:left;white-space:normal;padding:13px 0;width:100%;height:auto;border:none;border-radius:0;border-bottom:1px solid #edf1f7}.ticker:last-child{border:0}.ticker b{font-size:13px;font-weight:550;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ticker .meta{justify-content:space-between}.sidebody{padding:0 18px 6px}.rank{display:flex;align-items:center;gap:12px;width:100%;padding:0 3px;height:35px;border:0;font-size:13px}.rank span{width:41px;text-align:left}.rank i{height:7px;border-radius:6px;background:#eff3fb;flex:1;overflow:hidden}.rank i i{background:#5788f1;display:block}.rank b{width:38px;text-align:right;font-weight:550}.regions{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:10px 20px 20px}.regions button{height:auto;display:block;padding:12px;text-align:left}.regions strong{font-size:20px}.regions .type{margin:4px 0;display:inline-block}.foot{padding:18px 0 36px;line-height:1.9;color:var(--mute);font-size:12px}.detail{padding:24px}dialog{border:none;border-radius:16px;color:inherit;width:min(610px,94vw);padding:0;box-shadow:0 20px 80px #14234230}dialog::backdrop{background:#13274559;backdrop-filter:blur(2px)}.detail h2{font-size:20px;margin:14px 0;line-height:1.6}.detail p{line-height:1.85;margin:10px 0}.detail .price{display:grid;grid-template-columns:1fr 1fr;gap:12px}.price>div{background:#f2f6ff;padding:16px;border-radius:10px}.price b{display:block;font-size:18px;color:#244fae}.detail dl{display:grid;grid-template-columns:104px 1fr;gap:13px;margin:22px 0;word-break:break-word}.detail dt{color:var(--mute)}dd{margin:0}.detail a:not(.btn){color:var(--blue)}.detail .buttons{justify-content:flex-end;margin-top:24px}.note{padding:10px 14px;color:#925113;background:#fff7e9;border-radius:8px;margin:0 20px 14px;font-size:13px}.detail .note{margin:12px 0}.unit{color:#73859f;font-size:12px}.legend{margin:12px 0;color:var(--mute)}.more input[type=date]{width:143px}
+@media(max-width:1280px){.wrap{width:96%}.layout{grid-template-columns:minmax(0,1fr) 264px;gap:12px}.tiles{gap:12px}.filter select{padding:0 6px}.pad,.head{padding-left:14px;padding-right:14px}td,th{padding-left:5px;padding-right:5px}td:first-child,th:first-child{padding-left:12px}.type{padding:4px 6px}.filter,.quick{padding-left:14px;padding-right:14px}.regions{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}aside{grid-template-columns:1fr 1fr}.bar>span{display:none}.tile{padding:15px 13px}.spark{width:36%}.regions{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.wrap{width:94%}.bar{flex-wrap:wrap;height:auto;gap:0;padding-top:12px}.bar>span{display:block;font-size:11px;order:1}nav{order:2}.logo{font-size:18px}.logo svg{width:31px;height:31px}nav{width:100%;height:48px;justify-content:space-between;gap:0}nav button{font-size:13px}.hero{padding:17px 0;flex-wrap:wrap;gap:8px}h1{font-size:21px}.hero .sub{font-size:11px}.buttons{gap:5px}.buttons button{padding:0 9px;height:33px;font-size:12px}.tiles{grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:12px}.tile{padding:11px 12px}.tile .go{display:none}.tile .pic{height:25px;width:25px}.tile b{font-size:13px}.big{font-size:26px;margin:6px 0 2px}.spark{height:33px;width:35%}.filter .search{min-width:100%}.filter select{max-width:48%;flex:auto}.quick{gap:6px}.quick button{font-size:12px;padding:0 8px}.quick .right{margin:0}.head{padding:14px}.head h2{font-size:15px}.head .unit{font-size:11px}aside{display:grid;grid-template-columns:1fr}.regions{grid-template-columns:1fr 1fr;gap:7px;padding:8px}.regions button{font-size:12px}.list thead{display:none}.list tbody,.list table{display:block}.list tr{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:7px;position:relative;padding:14px;border-top:1px solid var(--line)}.list td{padding:0!important;border:none}.list td:first-child{grid-column:1/-1}.list td:nth-child(2){grid-column:1/-1}.list td:last-child{position:absolute;right:11px;top:9px}.list .money{text-align:left;font-size:13px}.money:before,.due:before{display:block;font-size:11px;color:var(--mute);font-weight:400;margin:4px 0;content:attr(data-label)}.paging{flex-wrap:wrap;padding:12px;gap:5px}.paging span:first-child{width:100%}.detail{padding:16px}.detail dl{grid-template-columns:80px 1fr}.detail h2{font-size:17px}.price b{font-size:16px}.price>div{padding:10px}.meta{font-size:11px}.note{margin:0 12px 12px}}
+</style></head>
+<body><header><div class="wrap bar"><div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#235ad9"/><path fill="#fff" d="M8 11h23l-5 5H8zm0 8h14l-5 5H8zm0 8h8l-5 5H8z"/><path d="m19 30 12-12v12z" fill="#88eff2"/></svg>江苏招采</div><nav id="nav"></nav><span id="scope"></span></div></header>
+<main class="wrap"><div class="hero spread"><div><h1 id="pageTitle">招采消息看板</h1><p class="sub">数据生成于 __BUILT__ · 北京时间</p></div><div class="buttons"><button id="help">口径说明</button><button class="mainbtn" id="export">导出清单</button></div></div>
+<div id="tiles" class="tiles"></div><section class="card" id="regionBox" hidden style="margin-bottom:16px"></section>
+<div class="layout"><section class="card">
+<div class="head spread"><h2 id="listname"></h2><span class="unit">金额单位 · 万元</span></div>
+<div class="filter"><label class="search"><span id="lens"></span><input type="search" id="q" placeholder="搜索项目、单位、编号" aria-label="关键词"></label><select id="city" aria-label="城市"></select><select id="district" aria-label="区县"></select><select id="period" aria-label="发布日期"><option value="0">全部日期</option><option value="1">最新发布日</option><option value="7">近 7 日</option><option value="30">近 30 日</option><option value="-1">自定义</option></select><button id="adv">筛选</button><button class="link" id="clear">重置</button></div>
+<div class="more" hidden id="dates"><input id="from" type="date" aria-label="发布起始日">至<input id="to" type="date" aria-label="发布结束日"></div>
+<div class="more" hidden id="extra"><label>标段 ≥ <input id="min" type="number" min="0" placeholder="万元"></label><label>总投资 ≥ <input id="inv" type="number" min="0" placeholder="万元"></label><label><input type="checkbox" id="intent">含采购意向线索</label><select id="src" aria-label="来源"><option value="">全部来源</option><option>Supabase</option><option>江苏政府采购网</option><option>市站与补录</option></select></div>
+<div class="quick" id="quick"></div><div class="note" id="note" hidden></div>
+<div class="list"><table><thead><tr><th>消息类型</th><th style="width:42%">项目名称 / 发布信息</th><th class="money">标段金额</th><th class="money">工程总投资</th><th>截止时间</th><th></th></tr></thead><tbody id="body"></tbody></table></div>
+<div id="empty" class="empty" hidden></div><div id="pages" class="paging"></div></section>
+<aside><section class="card" id="clock"></section><section class="card" id="ranks"></section></aside></div>
+<div class="foot">来源 · 江苏 13 市公共资源交易平台、江苏政府采购网及 Supabase 历史视图。各站采集窗口不同，数量仅代表已收录样本。<br>采购意向仅作计划线索。截止时间按原公告提取，未追踪后续变更，请在报名前核对原文。</div></main>
+<dialog id="detail"></dialog>
+<script>
+const data=__ROWS__;
+const $=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),fmt=x=>Number(x).toLocaleString('zh-CN',{maximumFractionDigits:4}),cash=x=>x?fmt(x/10000):'—',types=['招标公告','采购公告','资格预审公告','采购计划'],views=['消息看板','区域分布','重点项目','我的关注'],cities='南京 苏州 无锡 常州 南通 徐州 扬州 盐城 镇江 泰州 淮安 连云港 宿迁'.split(' '),icons={
+file:'M5 3h10l4 4v14H5z M14 3v5h5M9 12h6m-6 4h4',bag:'M4 7h16l1 14H3z M9 9V6a3 3 0 0 1 6 0v3',shield:'M12 2 3 6v5c0 5 5 9 9 11 4-2 9-6 9-11V6z M8 12l3 3 5-6',cal:'M4 5h16v16H4z M8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2',pin:'M20 10q0 5-8 12-8-7-8-12a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',arrow:'M6 18 18 6M7 6h11v11',search:'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',bars:'M4 21V11m8 10V4m8 17V8',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6m0-10v.3',filter:'M3 7h11m4 0h3M14 5h4v4h-4zM3 17h4m4 0h10M7 15h4v4H7z',star:'m12 2 3.1 6.5 7 1-5.1 5 1.3 7-6.3-3.4-6.3 3.4 1.3-7-5.1-5 7-1z',close:'M5 5l14 14M19 5 5 19',check:'M4 12l5 5L20 6'}
+function icon(key,w=16){return '<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[key]+'"/></svg>'}
+const maxDay=data[0].date,byId=new Map(data.map(r=>[r.id,r])),dayOff=(x,d)=>new Date(Date.parse(x)+86400000*d).toISOString().slice(0,10)
+const today=()=>new Date(Date.now()+28800000).toISOString().slice(0,16).replace('T',' '),opt=(s,v=s)=>'<option value="'+esc(v)+'">'+esc(s)+'</option>'
+let now=today(),mode=0,stage=-1,quick=0,sort=0,page=1,rows=[],per=15,marks=new Set(),focusId=''
+try{marks=new Set(JSON.parse(localStorage.getItem('js-messages-fav-v1')||'[]').filter(x=>byId.has(x)))}catch{}
+const fields=['q','city','district','period','min','inv','from','to','src','intent']
+$('city').innerHTML=opt('全部城市','')+cities.map(c=>opt(c)).join('')
+function districts(){const c=$('city').value;$('district').innerHTML=opt('全部区县','')+[...new Set(data.filter(x=>x.city===c&&x.district).map(x=>x.district))].sort().map(s=>opt(s)).join('');$('district').hidden=!c}
+districts()
+for(const [id,i] of [['export','down'],['adv','filter'],['help','info'],['lens','search']])$(id).insertAdjacentHTML('afterbegin',icon(i))
+$('scope').innerHTML=icon('pin',15)+' 江苏省 · 13 市'
+function state(r){return r.type===types[3]?(r.intent?'意向线索':'采购计划'):!r.latest?'后续阶段':!r.due?'待核实':r.due<now?'已截止':'未到期'}
+const live=r=>state(r)==='未到期',important=r=>r.lot>=2e8||r.total>=2e8||r.energy.length,quickList=['全部消息','未到截止','有总投资','新能源','标段 ≥ 2 亿'],sortList=['最新发布','临近截止','标段金额 ↓','总投资 ↓']
+function spark(a,i){
+ let seq=Array.from({length:14},(_,n)=>a.filter(x=>x.date===dayOff(maxDay,n-13)).length),mx=Math.max(1,...seq)
+ let points=seq.map((v,j)=>(j*8)+','+(44-v*36/mx)).join(' ')
+ return '<svg class="spark" viewBox="0 0 104 50" preserveAspectRatio="none" role="img" aria-label="最近14日收录量"><title>'+seq.join(' · ')+'</title><defs><linearGradient id="g'+i+'" x2="0" y2="1"><stop offset="0%" stop-color="var(--tone)" stop-opacity=".21"/><stop offset="100%" stop-color="var(--tone)" stop-opacity="0"/></linearGradient></defs><polygon points="0,50 '+points+' 104,50" fill="url(#g'+i+')"/><polyline points="'+points+'" fill="none" stroke="var(--tone)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>'
+}
+function showTiles(base,leads){
+ $('tiles').innerHTML=types.map((t,i)=>{
+ const a=base.filter(r=>r.type===t)
+ return '<button aria-pressed="'+(i===stage)+'" data-stage="'+i+'" class="tile t'+i+(i===stage?' on':'')+'"><div class="flex"><span class="pic">'+icon(['file','bag','shield','cal'][i],19)+'</span><b>'+t+'</b>'+(i===3&&a.some(x=>x.intent)?'<small>含意向</small>':'')+'</div><span class="go">'+icon(i===stage?'check':'arrow')+'</span><div class="big">'+fmt(a.length)+'</div><small>'+(i===3&&leads?'意向线索<strong>'+leads+' 条</strong>':'近 7 日<strong>'+a.filter(x=>x.date>=dayOff(maxDay,-6)).length+' 条</strong>')+'</small>'+spark(a,i)+'</button>'
+ }).join('')
+}
+function star(r,txt=false){let on=marks.has(r.id);return '<button data-star="'+r.id+'" aria-label="'+(on?'取消关注':'关注')+'" class="'+(txt?'':'icon ')+(on?'saved':'')+'">'+icon('star',17)+(txt?(on?'已关注':'关注'):'')+'</button>'}
+function pill(r){return '<span class="type t'+types.indexOf(r.type)+'">'+(r.intent?'采购意向':r.type)+'</span>'}
+function money(r,lot){let n=lot?r.lot:r.total;return '<td class="money" data-label="'+(lot?'标段金额':'工程总投资')+'">'+(n?cash(n)+(lot?'<small>'+esc(r.kind)+'</small>':''):(lot&&r.conflict?'<small class="hot">金额待核</small>':'<span>—</span>'))+'</td>'}
+function row(r){
+ let status=state(r),dl=r.due,when=dl?(dl.slice(0,4)===now.slice(0,4)?dl.slice(5,10):dl.slice(0,10)):'',plan=r.plans.map(x=>x[0]).join('、')
+ return '<tr data-open="'+r.id+'"><td>'+pill(r)+(r.intent?'<div class="meta">计划线索</div>':'')+'</td><td><button class="title">'+esc(plan||r.title)+'</button><div class="meta"><span>'+icon('pin',12)+esc(r.city+(r.district?' · '+r.district:''))+'</span><span>'+r.date+'</span>'+(r.energy.length?'<span class="cool">'+r.energy.join(' / ')+'</span>':'')+'</div></td>'+money(r,true)+money(r,false)+'<td class="due '+(live(r)?'cool':'muted')+'" data-label="截止时间">'+(dl?when+'<small>'+dl.slice(-5)+' · '+status+'</small>':status)+'</td><td>'+star(r)+'</td></tr>'
+}
+const title=r=>r.plans.map(x=>x[0]).join('、')||r.title
+function side(){
+ let due=rows.filter(live).sort((a,b)=>a.due.localeCompare(b.due))
+ $('clock').innerHTML='<div class="sidehead spread"><h2>'+icon('time',18)+'截止提醒</h2><button class="link" data-act="soon">查看全部</button></div><div class="sidebody">'+(due.slice(0,4).map(r=>'<button class="ticker" data-open="'+r.id+'"><b>'+esc(r.title)+'</b><div class="meta"><span>'+r.city+' · '+r.type+'</span><span class="hot">'+r.due.slice(5)+'</span></div></button>').join('')||'<div class="empty">暂无已知未到期消息</div>')+'</div>'
+ let ranks=cities.map(c=>[c,rows.filter(r=>r.city===c).length]).sort((a,b)=>b[1]-a[1])
+ $('ranks').innerHTML='<div class="sidehead spread"><h2>'+icon('bars',18)+'城市消息量</h2><button class="link" data-mode="1">区域分布</button></div><div class="sidebody" style="padding-block:10px 14px">'+(ranks.filter(x=>x[1]).slice(0,7).map(([c,v])=>'<button data-city="'+c+'" class="rank"><span>'+c+'</span><i><i style="width:'+v/ranks[0][1]*100+'%"></i></i><b>'+v+'</b></button>').join('')||'<div class="empty">暂无数据</div>')+'</div>'
+}
+function region(){
+ $('regionBox').hidden=mode!==1
+ if(mode!==1)return
+ $('regionBox').innerHTML='<div class="head spread"><h2>13 市收录总览</h2><button class="link" data-act="allCities">查看全省</button></div><div class="regions">'+cities.map(c=>{let a=data.filter(r=>r.city===c&&($('intent').checked||!r.intent));return '<button data-city="'+c+'" class="'+($('city').value===c?'chosen':'')+'"><div class="spread">'+c+'<strong>'+a.length+'</strong></div><small>'+new Set(a.map(x=>x.district).filter(Boolean)).size+' 个区县或园区</small><div>'+types.map((t,i)=>'<span class="type t'+i+'">'+t.slice(0,2)+' '+a.filter(r=>r.type===t).length+'</span> ').join('')+'</div></button>'}).join('')+'</div>'
+}
+function draw(reset=true){
+ now=today()
+ if(reset)page=1
+ $('pageTitle').textContent=mode?views[mode]:'招采消息看板'
+ $('nav').innerHTML=views.map((v,i)=>'<button class="'+(mode===i?'on':'')+'" data-mode="'+i+'">'+v+(i===3?'<span class="count">'+marks.size+'</span>':'')+'</button>').join('')
+ const {city,district,q,period,min,inv,from,to,src}=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]))
+ const k=q.toLowerCase().split(/\s+/),withIntent=$('intent').checked
+ $('dates').hidden=period!='-1'
+ $('adv').classList.toggle('chosen',!!(min||inv||src||withIntent||!$('extra').hidden))
+ const since=+period>0?dayOff(maxDay,1-period):period=='-1'?from:'',until=period=='-1'?to:''
+ const pool=data.filter(r=>(mode!==3||marks.has(r.id))&&(mode!==2||important(r))&&(!city||r.city===city)&&(!district||r.district===district)&&(!since||r.date>=since)&&(!until||r.date<=until)&&(!min||(r.lot&&r.lot>=+min*10000))&&(!inv||(r.total&&r.total>=+inv*10000))&&(!src||(src==='市站与补录'?!/Supabase|江苏政府采购网/.test(r.source):r.source.includes(src)))&&(!q||k.every(w=>[r.title,r.owner,r.code,r.district,r.city,title(r),...r.energy].join(' ').toLowerCase().includes(w))))
+ const base=pool.filter(r=>withIntent||!r.intent),leads=pool.filter(r=>r.intent).length;showTiles(base,leads);region()
+ rows=base.filter(r=>(stage<0||r.type===types[stage])&&[true,live(r),!!r.total,!!r.energy.length,r.lot>=2e8][quick])
+ if(sort===1)rows.sort((a,b)=>(live(a)?a.due:'z').localeCompare(live(b)?b.due:'z'))
+ if(sort>=2){let f=sort===2?'lot':'total';rows.sort((a,b)=>(b[f]||0)-(a[f]||0))}
+ $('listname').innerHTML=(stage<0?'消息列表':types[stage])+'<span class="count">'+fmt(rows.length)+' 条</span>'+(stage<0?'':'<button class="link" data-stage="-1">取消分类</button>')
+ $('quick').innerHTML=quickList.map((v,i)=>'<button data-quick="'+i+'" class="'+(quick===i?'on':'')+'">'+v+'</button>').join('')+'<select class="right" id="sort" aria-label="排序" style="height:30px;padding:0 5px;font-size:12px">'+sortList.map((s,i)=>opt(s,i)).join('')+'</select>'
+ $('sort').value=sort;$('sort').onchange=e=>{sort=+e.target.value;draw()}
+ let msg=[]
+ if(mode===2)msg.push('重点项目包含标段或总投资达 2 亿元的消息，以及新能源相关消息。')
+ if(stage===3)msg.push('正式采购计划 '+base.filter(x=>x.type===types[3]&&!x.intent).length+' 条，另有采购意向 '+leads+' 条。意向预算不计为标段。')
+ if(quick===1)msg.push('只比较已知截止时间，未核验后续变更。')
+ if(withIntent&&stage===-1)msg.push('已包含 '+leads+' 条采购意向线索。')
+ $('note').hidden=!msg.length;$('note').textContent=msg.join(' ');if(stage===3||withIntent)$('note').insertAdjacentHTML('beforeend',' <button class="link" data-act="leads">'+(withIntent?'隐藏意向线索':'查看意向线索')+'</button>')
+ $('empty').hidden=!!rows.length;$('empty').textContent=stage===3&&!withIntent&&leads?'当前筛选下未收录正式采购计划。可通过上方入口查看意向线索。':mode===3&&!marks.size?'点击消息右侧的星标，即可在这里查看关注项。':'没有符合条件的消息，请调整筛选条件。'
+ $('export').disabled=!rows.length
+ side();renderPage()
+}
+function renderPage(){
+ let last=Math.max(1,Math.ceil(rows.length/per));page=Math.min(page,last)
+ $('body').innerHTML=rows.slice((page-1)*per,page*per).map(row).join('')
+ const btn=(n,label=n)=>'<button data-page="'+n+'" class="'+(n===page?'on':'')+'" '+(n<1||n>last?'disabled':'')+'>'+label+'</button>'
+ let a=[...new Set([1,page-1,page,page+1,last])].filter(x=>x>0&&x<=last).sort((x,y)=>x-y)
+ $('pages').innerHTML=rows.length?'<span>共 '+fmt(rows.length)+' 条 · 每页 '+per+' 条</span><span class="right"></span>'+btn(page-1,'‹')+a.map((v,i)=>(i&&v-a[i-1]>1?'…':'')+btn(v)).join('')+btn(page+1,'›'):''
+}
+function popup(content,head){
+ $('detail').innerHTML='<div class="detail"><div class="spread">'+head+'<button class="icon" data-act="close" aria-label="关闭">'+icon('close',20)+'</button></div>'+content+'</div>'
+ if(!$('detail').open)$('detail').showModal()
+ $('detail').scrollTop=0
+}
+function openItem(id){
+ focusId=id
+ const r=byId.get(id),plan=r.type===types[3]
+ let boxes=plan?r.plans.map(([name,v,d])=>'<p><b>'+esc(name)+'</b></p><div class="price"><div>意向预算<b>'+cash(v)+(v?' 万元':'')+'</b></div><div>预计采购月份<b>'+esc(d)+'</b></div></div>'+(/^\d{4}-\d{2}$/.test(d)&&d<r.date.slice(0,7)?'<p class="note">原文预计月份早于发布日期，待核实。</p>':'')).join(''):'<div class="price"><div>标段金额 · 万元<b>'+cash(r.lot)+'</b>'+esc(r.kind)+'</div><div>工程总投资 · 万元<b>'+cash(r.total)+'</b></div></div>'
+ const items=[['发布地区',r.city+' '+r.district],['发布日期',r.date],['采购或招标单位',r.owner||'待核实'],['项目编号',r.code],['截止时间',!plan?(r.due?r.due+'（北京时间） · ':'')+state(r):''],['公告预算',r.budget?cash(r.budget)+' 万元':''],['金额核验',r.conflict?r.kind:''],['标段金额依据',r.proof],['总投资依据',r.proof2],['新能源标签',r.energy.join(' / ')],['数据来源',r.source],['识别口径',r.intent?'政府采购意向公开，仅作计划线索':r.type===types[2]?'资格预审申请，非资格后审或预审结果':'']]
+ popup('<h2>'+esc(r.title)+'</h2>'+boxes+'<dl>'+items.filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><p class="muted">— 表示未取得可靠金额。请核对原公告及后续变更。'+(r.other?' <a target="_blank" rel="noopener noreferrer" href="'+esc(r.other)+'">另一来源 ↗</a>':'')+'</p><div class="buttons">'+star(r,true)+'<a class="btn" target="_blank" rel="noopener noreferrer" href="'+esc(r.url)+'">查看原文 '+icon('arrow')+'</a></div>',pill(r))
+}
+function reset(){
+ for(const k of fields)if(k!=='intent')$(k).value=k==='period'?'0':''
+ $('intent').checked=false;$('extra').hidden=true;districts();quick=0;stage=-1;sort=0
+}
+document.addEventListener('click',e=>{
+ let el=e.target.closest('button[data-star],[data-open]')||e.target.closest('button');if(!el)return
+ let d=el.dataset
+ if(d.star){let id=d.star;marks.has(id)?marks.delete(id):marks.add(id);try{localStorage.setItem('js-messages-fav-v1',JSON.stringify([...marks]))}catch{}draw(false);if($('detail').open)openItem(id);return}
+ if(d.open){openItem(d.open);return}
+ if(d.act==='close'){$('detail').close();return}
+ if(d.page){page=+d.page;renderPage();$('listname').scrollIntoView({block:'start'});return}
+ if(d.stage!==undefined){stage=+d.stage===stage?-1:+d.stage;quick=0;sort=0;if(mode!==3&&stage!==3&&$('extra').hidden)$('intent').checked=false}
+ else if(d.mode!==undefined){mode=+d.mode;reset();if(mode===3&&data.some(x=>x.intent&&marks.has(x.id)))$('intent').checked=true;scrollTo(0,0)}
+ else if(d.quick!==undefined){quick=+d.quick;sort=quick===1?1:quick===2?3:quick===4?2:0}
+ else if(d.act==='leads'){$('intent').checked=!$('intent').checked;quick=0}
+ else if(d.act==='soon'){quick=1;sort=1}
+ else if(d.city||d.act==='allCities'){if(el.closest('#regionBox')){let prev=$('intent').checked;reset();$('intent').checked=prev}$('city').value=d.city||'';districts();$('listname').scrollIntoView({block:'start'})}
+ else if(el.id==='clear')reset()
+ else if(el.id==='adv')$('extra').hidden=!$('extra').hidden
+ else return
+ draw()
+})
+for(const id of fields)$(id).addEventListener('input',()=>{if(id==='city')districts();draw()})
+$('detail').onclick=e=>{if(e.target===$('detail'))$('detail').close()}
+$('help').onclick=()=>popup('<p>本地样本覆盖江苏 13 市，汇集市站、省政府采购网、官方补录和 Supabase 历史视图。每次采集读取有限栏目与列表页，不能推算全省实际项目总数。</p><p>点击上方卡片筛选类别，再次点击可取消。卡片按当前地区、日期、来源、金额和搜索条件计数。折线为截至 '+maxDay+' 的 14 天收录量，缺少采样的日期按 0 条显示。</p><p>资格预审以标题或正文为据。资格后审归招标。正式采购计划单独计数。可在采购计划卡片下方或筛选中查看采购意向。招标计划、预审结果及更正、中标、废标等消息均不纳入。</p><p>标段金额优先使用预算，亦可能为估算价或限价。多包采购可能为整则公告预算。工程总投资单列，各次公告不相加。新能源按标题关键词识别。</p><p>截止时间待核实的消息不纳入未到期筛选。分批重发和不同标段可能分别保留。关注仅存当前浏览器。导出包含当前所有筛选结果。</p>','<h3>数据与筛选口径</h3>')
+$('export').onclick=()=>{
+ let cols=['消息类型','原文口径','城市','区县','标题','发布日期','招标人或采购人','项目编号','截止时间（北京）','时间状态','标段金额（万元）','标段口径','工程总投资（万元）','公告预算（万元）','意向项目 / 万元 / 预计月份','新能源','来源','原文链接','标段依据','总投资依据','已关注']
+ let num=x=>x?+(x/10000).toFixed(6):''
+ let list=rows.map(r=>[r.intent?'采购意向线索':r.type,r.intent?'采购意向':r.type,r.city,r.district,r.title,r.date,r.owner,r.code,r.due,state(r),num(r.lot),r.kind,num(r.total),num(r.budget),r.plans.map(([t,v,d])=>[t,num(v),d].join(' / ')).join('；'),r.energy.join('、'),r.source,r.url,r.proof,r.proof2,marks.has(r.id)?'是':'否'])
+ let blob=new Blob(['\uFEFF'+[cols,...list].map(row=>row.map(x=>'"'+String(x??'').replace(/^([\s]*[=+@-])/,"'$1").replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='江苏招采_'+(types[stage]||'消息')+'_'+maxDay+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+draw()
+</script></body></html>

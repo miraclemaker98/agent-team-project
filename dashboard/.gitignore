@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.partial
+.env*
+.venv/
+cache/
+data/
+messages/*.json
+suzhou.json
+index.html
+snapshot.html
