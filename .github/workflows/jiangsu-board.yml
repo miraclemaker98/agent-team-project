@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c264656b5b243bfeaa7ab3654a2cc3fd376bc74d
+          ref: 64c96855d63ecde1b29eb2945068a56d2d710aec
           path: code
           persist-credentials: false
       - uses: actions/checkout@v4
