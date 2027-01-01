@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 64c96855d63ecde1b29eb2945068a56d2d710aec
+          ref: a77f9bdac6516e9c5750efb0739aaf9db6e80572
           path: code
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -33,6 +33,10 @@ jobs:
       - run: python -m pip install -r code/dashboard/requirements.txt
       - name: Collect and merge
         id: collect
+        env:
+          BOARD_SSH: ${{ secrets.ZHH_BOARD_SSH }}
+          BOARD_HOST_KEY: ${{ secrets.ZHH_BOARD_HOST_KEY }}
+          BOARD_HOST: ${{ secrets.ZHH_BOARD_HOST }}
         continue-on-error: true
         run: python -u code/dashboard/messages/cloud.py collect
       - name: Save history
