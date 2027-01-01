@@ -70,6 +70,24 @@ def collect():
     (STATE/"index.html").write_text(page, encoding="utf8")
 
 
+def render():
+    """Republish the public layout without collecting or sending notifications."""
+    import re
+    target = STATE / "index.html"
+    old = target.read_text("utf8")
+    stamp = re.search(r'数据生成于 (\d{4}-\d\d-\d\d \d\d:\d\d)', old)[1]
+    rows = read(STATE / "feed.json")
+    template = (MSG / "board.html").read_text("utf8")
+    if not rows or 'id="records">[]' not in template or template.count('__ROWS__') != 1:
+        raise ValueError("Invalid public template or feed")
+    payload = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    page = template.replace('__BUILT__', stamp).replace('__ROWS__', payload)
+    warning = re.search(r'<p role="status"[^>]*>本轮未取得[^<]+</p>', old)
+    if warning:
+        page = page.replace('<main class="wrap">', '<main class="wrap">'+warning[0], 1)
+    target.write_text(page, encoding="utf8")
+
+
 def database():
     import ingest
     ingest.CONFIG.write_text(os.environ.pop("BOARD_DB"), encoding="utf8")
@@ -91,4 +109,4 @@ def push():
 
 
 if __name__ == "__main__":
-    {"collect":collect, "database":database, "feishu":push}[sys.argv[1]]()
+    {"collect":collect, "render":render, "database":database, "feishu":push}[sys.argv[1]]()

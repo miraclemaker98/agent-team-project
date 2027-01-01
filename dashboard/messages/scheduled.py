@@ -43,6 +43,17 @@ def run(output, log):
         publish(work / "index.html", ROOT / "index.html")
         if output and output != ROOT / "index.html":
             publish(work / "index.html", output)
+            private = ROOT / "messages/internal.json"
+            if private.is_file() and output.name == "江苏13市招采消息看板.html":
+                try:
+                    units = json.loads(private.read_text("utf8"))
+                    blob = json.dumps(units, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+                    page = (work / "index.html").read_text("utf8")
+                    internal = work / "internal.html"
+                    internal.write_text(page.replace('id="records">[]', 'id="records">'+blob, 1), encoding="utf8")
+                    publish(internal, output.with_name("江苏新能源作战地图与消息看板.html"))
+                except (OSError, ValueError):
+                    print("Local directory refresh failed", file=log)
         cloud = (ROOT / ".env.cloud-active").is_file()
         deliver(records, previous, log, local_only=cloud)
         if cloud:
