@@ -29,8 +29,25 @@ def collect():
             print(f"::warning::{name} unavailable. Preserving previous data.")
             (MSG / (name+".json")).write_text("[]")
         return read(MSG / (name+".json"))
-    with concurrent.futures.ThreadPoolExecutor(2) as pool:
-        cities, province = pool.map(scrape, ["cities", "province"])
+    remote = None
+    if os.environ.get("BOARD_SSH"):
+        from mainland import fetch
+        try:
+            remote = fetch()
+        except Exception as error:
+            print("::warning::Mainland collection failed, using hosted runner:",type(error).__name__)
+        finally:
+            for key in ("BOARD_SSH","BOARD_HOST_KEY","BOARD_HOST"):
+                os.environ.pop(key,None)
+    if remote:
+        cities, province = remote
+        print("Mainland collection", len({x['city'] for x in cities}), "cities",len(cities),len(province))
+        for name, data in zip(("cities","province"),remote):
+            (MSG/(name+".json")).write_text(json.dumps(data,ensure_ascii=False),encoding="utf8")
+        (MSG/"batch.json").write_text('"cloud"')
+    else:
+        with concurrent.futures.ThreadPoolExecutor(2) as pool:
+            cities, province = pool.map(scrape, ["cities", "province"])
     if not cities and not province:
         raise RuntimeError("All sources unavailable")
     if not cities:

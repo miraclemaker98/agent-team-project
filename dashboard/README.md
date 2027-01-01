@@ -4,6 +4,10 @@
 
 ## 云端运行
 
+采集优先在上海轻量服务器运行。Actions 通过 ZHH_BOARD_HOST、ZHH_BOARD_HOST_KEY 和 ZHH_BOARD_SSH 三个密钥连接专用账号，固定主机公钥。服务器只接收与已批准 SHA-256 摘要一致的程序包，采集结果返回 Actions 清洗、合并、发布和推送。业务凭证不发送到采集机。连接或采集失败时回退到 GitHub 托管环境，部分市站可能不可达。
+
+更新 mainland.py 的 FILES 清单内任何文件后，先运行 `python dashboard/messages/mainland.py` 获取新摘要，在腾讯云核对并更新受限程序允许的摘要后再切换工作流版本。试用实例到期或更换时，应撤销旧专用密钥并重新核对新主机公钥。手动回退可移除 ZHH_BOARD_SSH。
+
 GitHub Actions 按北京时间每天 08:00、12:00、15:00 排队运行，实际开始时间受 GitHub 调度影响。默认分支 main 的 `.github/workflows/jiangsu-board.yml` 固定引用 zhh 的采集代码提交。更新代码后需同步更新工作流中的 ref。board-state 分支保存公开公告、网页和飞书已推送的公告编号。Pages 只发布 index.html。
 
 云端访问各市站的结果可能与境内访问不同。页面提示本次未取得公告的来源，保留过往数据。若所有来源失败，工作流报告失败并发布上一版。可在 Actions 查看具体失败步骤。无新增时不推送。个人微信仅由登录过 ClawBot 的本机处理。
