@@ -63,6 +63,6 @@ def municipal(i):
 if __name__=='__main__':
     b.classify=classify
     with ThreadPoolExecutor(5) as pool:rows=sum(pool.map(municipal,range(13)),[])
-    if len({x['city'] for x in rows})!=13:raise RuntimeError('市站数据不完整，保留上一版')
+    if len({x['city'] for x in rows})!=13 and os.environ.get('BOARD_PARTIAL')!='1':raise RuntimeError('市站数据不完整，保留上一版')
     save('cities.json',rows)
     save('batch.json',c.cache.name)

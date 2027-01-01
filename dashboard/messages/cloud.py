@@ -1,0 +1,71 @@
+"""GitHub runner entry points. Never store secrets in the state branch."""
+import concurrent.futures
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+STATE = ROOT.parents[1] / "state"
+MSG = ROOT / "messages"
+
+
+def read(path):
+    return json.loads(path.read_text("utf8"))
+
+
+def collect():
+    previous = read(STATE / "feed.json")
+    shutil.copyfile(STATE / "feed.json", MSG / "feed.json")
+    os.environ.update(TENDER_RUN="cloud", BOARD_PARTIAL="1")
+    def scrape(name):
+        try:
+            subprocess.run([sys.executable, "-u", f"messages/{name}.py"], cwd=ROOT,
+                           check=True, timeout=2100)
+        except (subprocess.SubprocessError, OSError):
+            print(f"::warning::{name} unavailable. Preserving previous data.")
+            (MSG / (name+".json")).write_text("[]")
+        return read(MSG / (name+".json"))
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        cities, province = pool.map(scrape, ["cities", "province"])
+    if not cities and not province:
+        raise RuntimeError("All sources unavailable")
+    if not cities:
+        (MSG/"batch.json").write_text('"cloud"')
+    missing = sorted({r["city"] for r in previous} - {r["city"] for r in cities})
+    if missing or not province:
+        print(f"::warning::Missing municipal sources {missing}, province rows {len(province)}")
+    subprocess.run([sys.executable, "messages/assemble.py", "--merge"], cwd=ROOT, check=True)
+    rows = read(MSG / "feed.json")
+    if not {r["id"] for r in previous}.issubset({r["id"] for r in rows}):
+        raise RuntimeError("History loss")
+    if len(set(r["url"] for r in rows)) != len(rows):
+        raise RuntimeError("Duplicate URLs")
+    shutil.copyfile(MSG/"feed.json", STATE/"feed.json")
+    shutil.copyfile(ROOT/"index.html", STATE/"index.html")
+
+
+def database():
+    import ingest
+    ingest.CONFIG.write_text(os.environ.pop("BOARD_DB"), encoding="utf8")
+    try:
+        ingest.sync(read(STATE/"feed.json"), sys.stdout)
+    finally:
+        ingest.CONFIG.unlink(missing_ok=True)
+
+
+def push():
+    import notify
+    rows = read(STATE/"feed.json")
+    seen = set(read(STATE/"feishu.json"))
+    fresh = [r for r in rows if r["id"] not in seen and not r.get("intent")]
+    if fresh:
+        notify.feishu(json.loads(os.environ.pop("BOARD_FEISHU")), notify.digest(fresh))
+        notify.save(STATE/"feishu.json", sorted(seen.union(r["id"] for r in rows)))
+    print("Feishu new records",len(fresh))
+
+
+if __name__ == "__main__":
+    {"collect":collect, "database":database, "feishu":push}[sys.argv[1]]()
