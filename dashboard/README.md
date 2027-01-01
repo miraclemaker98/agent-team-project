@@ -1,5 +1,15 @@
 # 江苏 13 市招采消息看板
 
+[在线打开看板](https://miraclemaker98.github.io/agent-team-project/) · [运行记录和手动运行](https://github.com/miraclemaker98/agent-team-project/actions/workflows/jiangsu-board.yml)
+
+## 云端运行
+
+GitHub Actions 按北京时间每天 08:00、12:00、15:00 排队运行，实际开始时间受 GitHub 调度影响。默认分支 main 的 `.github/workflows/jiangsu-board.yml` 固定引用 zhh 的采集代码提交。更新代码后需同步更新工作流中的 ref。board-state 分支保存公开公告、网页和飞书已推送的公告编号。Pages 只发布 index.html。
+
+云端访问各市站的结果可能与境内访问不同。页面提示本次未取得公告的来源，保留过往数据。若所有来源失败，工作流报告失败并发布上一版。可在 Actions 查看具体失败步骤。无新增时不推送。个人微信仅由登录过 ClawBot 的本机处理。
+
+Actions Secrets 使用 ZHH_BOARD_DB 和 ZHH_BOARD_FEISHU，分别保存专用入库配置和飞书机器人配置。请勿把凭证放入代码或公开数据。已迁移的 Windows 实例在 dashboard 下保留空标记文件 `.env.cloud-active`，以跳过本地飞书与数据库写入。回退时先停用云端工作流，再移除标记，并核对推送进度。
+
 按城市、区县、发布日期、消息类别、金额和关键词检索公告。支持截止提醒、重点项目、原文追溯、浏览器本地关注和 CSV 导出。所有命令在仓库根目录执行，使用 Python 3.11 或更新版本。
 
 ## 快速预览
