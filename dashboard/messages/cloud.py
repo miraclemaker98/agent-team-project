@@ -1,6 +1,7 @@
 """GitHub runner entry points. Never store secrets in the state branch."""
 import concurrent.futures
 import json
+from html import escape
 import os
 from pathlib import Path
 import shutil
@@ -44,7 +45,12 @@ def collect():
     if len(set(r["url"] for r in rows)) != len(rows):
         raise RuntimeError("Duplicate URLs")
     shutil.copyfile(MSG/"feed.json", STATE/"feed.json")
-    shutil.copyfile(ROOT/"index.html", STATE/"index.html")
+    page = (ROOT/"index.html").read_text("utf8")
+    if missing or not province:
+        sources = missing + ([] if province else ["江苏政府采购网"])
+        alert = '<p role="status" style="padding:10px 14px;background:#fff4d9;color:#704700;border-radius:8px;font-size:14px">本轮未取得以下来源的公告：' + escape("、".join(sources)) + '。已保留历史记录，请以各平台原文为准。</p>'
+        page = page.replace('<main class="wrap">','<main class="wrap">'+alert,1)
+    (STATE/"index.html").write_text(page, encoding="utf8")
 
 
 def database():

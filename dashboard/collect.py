@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parent
 import os
 cache=ROOT/'cache'/os.environ.get('TENDER_RUN','')
 cache.mkdir(exist_ok=True,parents=True)
-def get(url,key,payload=None,referer=None):
+def get(url,key,payload=None,referer=None,retry=True):
  path=cache/(key+'.html')
  if path.exists():return path.read_text(encoding='utf8')
  try:
@@ -25,6 +25,10 @@ def get(url,key,payload=None,referer=None):
    path.with_suffix('.json').write_text(json.dumps(dict(time=datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),url=response.geturl()),ensure_ascii=False),encoding='utf8')
    return txt
  except Exception as e:
+  if (retry and os.environ.get('BOARD_PARTIAL')=='1' and
+      isinstance(e,(OSError,TimeoutError)) and getattr(e,'code',None) in (None,502,503,504)):
+   time.sleep(3)
+   return get(url,key,payload,referer,False)
   print(key,str(e)[:150],flush=True)
   return ''
 STAGES=['采购公告','招标公告']
@@ -109,8 +113,8 @@ def sz_bids():
   get(r['url'],'test'+k)
   time.sleep(1.1)
 
-def read_city(i):
- for n in ([0] if '--purchase' in sys.argv else [0,1]):
+def read_city(i,stages=None):
+ for n in (stages or ([0] if '--purchase' in sys.argv else [0,1])):
   if i in targets:
    if not get(parse.urljoin(links[i],targets[i][n]),key(i,n)):raise RuntimeError(CITIES[i]+STAGES[n])
    time.sleep(.8)

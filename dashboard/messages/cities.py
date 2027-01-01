@@ -30,8 +30,9 @@ def listing(i,n):
     else:yield from b.part(i,n)
 def municipal(i):
     if '--cached' not in sys.argv:
-        try:c.read_city(i)
-        except Exception as e:print(c.CITIES[i],e)
+        for stages in ([[0],[1]] if os.environ.get('BOARD_PARTIAL')=='1' else [None]):
+            try:c.read_city(i,stages)
+            except Exception as e:print(c.CITIES[i],e)
     rows=[]
     for n,stage in enumerate(c.STAGES):
         try:

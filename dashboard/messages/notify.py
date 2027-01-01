@@ -62,7 +62,12 @@ def feishu(cfg, text):
         raise RuntimeError("Feishu rejected delivery")
 
 
-def wechat(cfg, text):
+def openclaw_command(cfg):
+    if cfg.get("runtime"):
+        entry = Path(cfg["runtime"])
+        if not entry.is_file():
+            raise FileNotFoundError("OpenClaw Node entry")
+        return [cfg["node"], str(entry)]
     exe = shutil.which("openclaw")
     if not exe:
         raise FileNotFoundError("OpenClaw")
@@ -73,6 +78,17 @@ def wechat(cfg, text):
         if not entry.is_file():
             raise FileNotFoundError("OpenClaw Node entry")
         command = ["node", str(entry)]
+    return command
+
+
+def wechat(cfg, text):
+    if cfg.get("personal"):
+        data = {"target":cfg["target"], "account":cfg["account"], "text":text}
+        subprocess.run([cfg["node"], str(Path(__file__).with_name("wechat.mjs"))],
+                       input=json.dumps(data).encode(), timeout=60, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    command = openclaw_command(cfg)
     command += ["message", "send", "--channel", "openclaw-weixin", "--target", cfg["target"]]
     if cfg.get("account"):
         command += ["--account", cfg["account"]]
@@ -86,8 +102,10 @@ def checkpoint(channel, cfg):
     return HOME / f"{channel}-{token}.json"
 
 
-def deliver(records, previous, log):
+def deliver(records, previous, log, local_only=False):
     for channel, send in (("feishu", feishu), ("wechat", wechat)):
+        if local_only and channel == "feishu":
+            continue
         try:
             path = HOME / (channel + ".json")
             if not path.exists():

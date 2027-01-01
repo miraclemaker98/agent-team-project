@@ -43,8 +43,11 @@ def run(output, log):
         publish(work / "index.html", ROOT / "index.html")
         if output and output != ROOT / "index.html":
             publish(work / "index.html", output)
-        deliver(records, previous, log)
-        if ingest.CONFIG.is_file():
+        cloud = (ROOT / ".env.cloud-active").is_file()
+        deliver(records, previous, log, local_only=cloud)
+        if cloud:
+            print("Supabase and Feishu managed by GitHub Actions", file=log)
+        elif ingest.CONFIG.is_file():
             ingest.sync(records, log)
         else:
             print("Supabase disabled: no local configuration", file=log)
